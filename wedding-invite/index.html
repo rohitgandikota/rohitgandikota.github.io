@@ -206,18 +206,18 @@
   .rsvp-sec{max-width:680px}
   .shagun-wrap{position:relative;max-width:680px;margin:0 auto;padding:0 22px}
   /* shagun: a quiet link to the registry, under the RSVP card */
-  .shagun{position:relative;display:flex;align-items:center;gap:18px;margin-top:22px;padding:20px 22px;border-radius:18px;text-decoration:none;color:var(--ink);
-    background:linear-gradient(135deg,rgba(255,253,246,.94),rgba(247,236,212,.94));border:1px solid var(--gold-soft);box-shadow:0 22px 50px -40px rgba(71,22,31,.6);transition:transform .25s,box-shadow .25s}
-  .shagun::before{content:'';position:absolute;inset:6px;border:1px dashed rgba(176,141,74,.45);border-radius:13px;pointer-events:none}
-  .shagun:hover{transform:translateY(-2px);box-shadow:0 28px 56px -38px rgba(71,22,31,.7)}
-  .shagun .env{flex:0 0 auto;width:58px;height:44px;color:var(--maroon)}
+  .shagun{position:relative;display:flex;align-items:center;gap:22px;margin-top:22px;padding:28px 30px;border-radius:20px;text-decoration:none;color:var(--gold-pale);
+    background:linear-gradient(140deg,#8A3441,var(--maroon) 55%,#5E1E28);border:1px solid #C9A45C;box-shadow:0 30px 60px -34px rgba(71,22,31,.85);transition:transform .25s,box-shadow .25s}
+  .shagun::before{content:'';position:absolute;inset:7px;border:1px dashed rgba(233,207,150,.55);border-radius:14px;pointer-events:none}
+  .shagun:hover{transform:translateY(-2px);box-shadow:0 36px 66px -32px rgba(71,22,31,.9)}
+  .shagun .env{flex:0 0 auto;width:78px;height:60px;color:#E9CF96}
   .shagun .txt{flex:1;min-width:0}
   .shagun .k,.shagun .t,.shagun .d{display:block}
-  .shagun .k{font-family:'Marcellus',serif;letter-spacing:.24em;text-transform:uppercase;font-size:11px;color:var(--gold-deep);font-weight:700}
-  .shagun .t{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:25px;color:var(--maroon);line-height:1.15;margin-top:2px}
-  .shagun .d{font-size:14px;color:var(--ink-soft);margin-top:3px;line-height:1.5}
-  .shagun .go{flex:0 0 auto;font-family:'Marcellus',serif;letter-spacing:.16em;text-transform:uppercase;font-size:11.5px;color:var(--gold-pale);background:var(--maroon);padding:11px 16px;border-radius:999px;white-space:nowrap}
-  @media(max-width:560px){.shagun{flex-wrap:wrap;gap:12px 14px}.shagun .go{width:100%;text-align:center}}
+  .shagun .k{font-family:'Marcellus',serif;letter-spacing:.22em;text-transform:uppercase;font-size:12.5px;color:#E9CF96;font-weight:700;line-height:1.5}
+  .shagun .t{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:34px;color:#FFF6E5;line-height:1.1;margin-top:4px}
+  .shagun .d{font-size:16px;color:rgba(255,246,229,.88);margin-top:6px;line-height:1.55}
+  .shagun .go{flex:0 0 auto;font-family:'Marcellus',serif;letter-spacing:.16em;text-transform:uppercase;font-size:13px;font-weight:700;color:var(--maroon);background:linear-gradient(160deg,#F1DCA6,#C9A45C);padding:14px 20px;border-radius:999px;white-space:nowrap;box-shadow:0 10px 22px -12px rgba(0,0,0,.6)}
+  @media(max-width:560px){.shagun{flex-direction:column;text-align:center;gap:14px;padding:26px 22px}.shagun .env{width:66px;height:50px}.shagun .txt{width:100%}.shagun .t{font-size:30px}.shagun .go{width:100%;text-align:center}}
   .rsvp-card{padding:38px 34px}
   .done-card{padding:46px 34px;text-align:center;animation:floatUp .6s ease both}
   .done-medal{width:70px;height:70px;margin:0 auto 18px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#D8BC7E,var(--gold));display:flex;align-items:center;justify-content:center;color:var(--maroon);font-size:30px;box-shadow:0 16px 34px -14px rgba(140,111,53,.8),inset 0 0 0 2px rgba(255,253,246,.5)}
