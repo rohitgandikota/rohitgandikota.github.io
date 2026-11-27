@@ -107,6 +107,8 @@
   .act{display:inline-flex;gap:6px;flex-wrap:wrap}
   .act a,.act button{text-decoration:none;font-size:12px;border:1px solid var(--gold);border-radius:999px;padding:4px 9px;white-space:nowrap;background:transparent;color:var(--ink);cursor:pointer;font-family:inherit}
   .act a:hover,.act button:hover{background:var(--halo)}
+  .act .shagunbtn{border-color:var(--rosewood);color:var(--accent-ink)}
+  .act .shagunbtn[disabled]{opacity:.5;cursor:default;background:transparent}
   .muted{color:var(--ink-soft)}
   .noteclip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:190px;line-height:1.35;cursor:help}
   #noteTip{position:fixed;z-index:100;display:none;max-width:300px;background:var(--surface);border:1px solid var(--gold-soft);border-radius:10px;padding:11px 13px;font-size:13px;line-height:1.5;color:var(--ink);box-shadow:0 18px 42px -16px rgba(74,27,34,.55);white-space:pre-wrap}
@@ -251,6 +253,15 @@
           <button class="btn ghost" id="streamClearBtn" style="display:none">Remove</button>
         </div>
         <div class="hint" id="streamStatus" style="margin:12px 0 0"></div>
+      </div>
+
+      <div class="panel" id="shagunPanel" style="margin-bottom:18px">
+        <h3>Shagun card for the Groom's side</h3>
+        <div class="hint">Turns the shagun (wedding registry) card on or off for every guest marked Groom's side. While it is on, each Groom's side guest also has their own Shagun button in the list below.</div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+          <button class="btn" id="shagunBtn">Turn off for Groom's side</button>
+          <span id="shagunStatus" style="font-size:14px"></span>
+        </div>
       </div>
 
       <div class="panels">
@@ -488,6 +499,7 @@
           try{ localStorage.setItem(KEY_LS, key); }catch(_){}
           $('gate').classList.add('hidden');
           $('dash').classList.remove('hidden');
+          shagunFrom(res);
           render(res.guests || []);
           setStreamState(res.stream || '');
         } else {
@@ -499,6 +511,7 @@
   function load(){
     if (DEMO){
       $('gate').classList.add('hidden'); $('dash').classList.remove('hidden');
+      shagunFrom({ shagunGroom:true });
       render(demoGuests());
       setStreamState('');
       $('updatedAt').textContent = 'Demo data — styling preview only.';
@@ -513,7 +526,7 @@
     fetch(API_URL + '?action=admin&key=' + encodeURIComponent(key))
       .then(function(r){ return r.json(); })
       .then(function(res){
-        if (res && res.ok){ render(res.guests || []); setStreamState(res.stream || ''); }
+        if (res && res.ok){ shagunFrom(res); render(res.guests || []); setStreamState(res.stream || ''); }
         else { lock(); }
       })
       .catch(function(){ $('loading').innerHTML = '<p style="text-align:center" class="muted">Could not load data.</p>'; });
@@ -801,6 +814,47 @@
   }
   function msgFor(g){ return g.inviteMessage || ("Hi "+(g.name||'friend')+"! 💍 Rohit & Aditi are getting married and would love for you to join the celebrations. Here's your personal invitation & RSVP: "+(g.inviteLink||'')); }
 
+  // ---------- shagun card for the Groom's side ----------
+  var shagunGroom = true, shagunReady = false;   // ready = the Apps Script knows these switches
+  function isGroomSide(side){ var s = String(side||'').toLowerCase(); return s.indexOf('groom')>=0 && s.indexOf('bride')<0; }
+  function shagunFrom(res){
+    shagunReady = typeof res.shagunGroom === 'boolean';
+    shagunGroom = shagunReady ? res.shagunGroom : true;
+    paintShagun();
+  }
+  function paintShagun(){
+    $('shagunBtn').style.display = shagunReady ? '' : 'none';
+    $('shagunBtn').textContent = shagunGroom ? "Turn off for Groom's side" : "Turn on for Groom's side";
+    $('shagunStatus').innerHTML = !shagunReady
+      ? 'Needs the Apps Script update: paste the new Code.gs, then Deploy, Manage deployments, the pencil, New version, Deploy.'
+      : (shagunGroom ? "<b>On:</b> Groom's side guests see the card, except anyone you hide below." : "<b>Off:</b> no Groom's side guest sees the card.");
+  }
+  // ok() runs on success; after either outcome, done() redraws
+  function shagunPost(body, ok, done){
+    if (DEMO){ ok(); done(); return; }
+    body.key = adminKey();
+    fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(body) })
+      .then(function(r){ return r.json(); })
+      .then(function(res){ if (res && res.ok) ok(); else alert('Could not update: ' + ((res && res.error) || 'unknown error')); done(); })
+      .catch(function(){ alert('Network error. Try again.'); done(); });
+  }
+  $('shagunBtn').onclick = function(){
+    var next = !shagunGroom, b = this;
+    b.disabled = true; b.textContent = 'Updating…';
+    shagunPost({ action:'setShagunGroom', on: next }, function(){ shagunGroom = next; }, function(){ b.disabled = false; paintShagun(); renderTable(); });
+  };
+  function shagunRow(e){
+    var btn = e.target.closest('.shagunbtn'); if (!btn || btn.disabled) return;
+    var g = lastRows[Number(btn.getAttribute('data-i'))]; if (!g) return;
+    var m = /[?&]t=([A-Za-z0-9]+)/.exec(String(g.inviteLink||''));
+    if (!m && !DEMO){ alert('This guest has no invite link yet.'); return; }
+    var hide = String(g.hideShagun||'').toLowerCase() !== 'yes';
+    btn.disabled = true; btn.textContent = 'Updating…';
+    shagunPost({ action:'setGuestShagun', token: m ? m[1] : '', hide: hide }, function(){ g.hideShagun = hide ? 'Yes' : ''; }, renderTable);
+  }
+  $('rows').addEventListener('click', shagunRow);
+  $('cards').addEventListener('click', shagunRow);
+
   function actsHtml(g, i){
     var acts='<button class="rowcopy" data-i="'+i+'">⧉ Msg</button><button class="rowcopy" data-i="'+i+'" data-kind="remind">Remind</button>';
     // built from the current message each time, so edits to InviteMessage in the Sheet show up here too
@@ -808,6 +862,12 @@
     if (phone) acts+='<a href="https://wa.me/'+phone+'?text='+msg+'" target="_blank" rel="noopener">WhatsApp</a>';
     if (g.email) acts+='<a href="'+esc('mailto:'+g.email+'?subject='+encodeURIComponent("You're invited to Rohit & Aditi's wedding 💍")+'&body='+msg)+'" target="_blank" rel="noopener">Email</a>';
     if (g.inviteLink) acts+='<a href="'+esc(g.inviteLink)+'" target="_blank" rel="noopener">Link</a>';
+    if (shagunReady && isGroomSide(g.side)){
+      var hidden = String(g.hideShagun||'').toLowerCase()==='yes';
+      acts+= shagunGroom
+        ? '<button class="shagunbtn" data-i="'+i+'" title="Show or hide the shagun card on this guest\'s invite">Shagun: '+(hidden?'hidden':'shown')+'</button>'
+        : '<button class="shagunbtn" disabled title="Turned off for all of the Groom\'s side above">Shagun: off for all</button>';
+    }
     return acts;
   }
 

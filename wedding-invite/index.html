@@ -1729,6 +1729,7 @@
       hideUninvitedCards(invited);
       renderEvents();
       renderStream(d.stream);
+      if (d.shagun === false) document.querySelector('.shagun-wrap').style.display = 'none';   // turned off for this guest in the admin
 
       // prefill prior response
       if (d.attending === 'yes' || d.attending === 'no'){
