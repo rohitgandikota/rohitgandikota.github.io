@@ -208,6 +208,14 @@
   .lists th,.lists td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--gold-soft);vertical-align:top}
   .lists th{font-family:'Marcellus',serif;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-deep)}
   .tablescroll{overflow-x:auto}
+  .rtype{max-width:100%;font:12.5px 'Mukta',sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--gold-soft);border-radius:8px;padding:3px 6px}
+  .rtrow{display:grid;grid-template-columns:1fr 110px 32px;gap:8px;align-items:center;margin-bottom:8px}
+  .rtrow input{padding:9px 11px}
+  .rthead{display:grid;grid-template-columns:1fr 110px 32px;gap:8px}
+  .rthead label{margin:8px 0 4px}
+  .lists td.num,.lists th.num{text-align:right;white-space:nowrap}
+  .lists tr.sub td{font-weight:700;border-bottom:2px solid var(--gold)}
+  .bill-total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:26px;padding:14px 4px 0;border-top:3px double var(--gold);font-family:'Cormorant Garamond',serif;font-weight:700;font-size:26px;color:var(--accent-ink)}
   #printArea{display:none}
   @media print{
     body{background:#fff !important;color:#000 !important}
@@ -275,6 +283,7 @@
         <a class="btn ghost" id="backBtn" href="../">Dashboard</a>
         <button class="btn ghost" id="undoBtn" data-act="undo" disabled>Undo</button>
         <button class="btn ghost" data-act="lists">Rooming lists</button>
+        <button class="btn ghost" data-act="bill">Cost estimate</button>
         <button class="btn ghost" data-act="refresh">Refresh</button>
         <button class="btn ghost" id="themeBtn" data-act="theme" aria-label="Toggle dark mode" title="Toggle dark mode"></button>
       </div>
@@ -360,6 +369,18 @@
       </div>
     </div>
     <div class="lists" id="listsBody"></div>
+  </div>
+</div>
+<div id="billOv" class="ov hidden">
+  <div class="modal wide">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <h3>Estimated room cost</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="pill" data-act="bill-print">Print</button>
+        <button class="pill" data-act="bill-close">Close</button>
+      </div>
+    </div>
+    <div class="lists" id="billBody"></div>
   </div>
 </div>
 <div id="printArea" class="lists"></div>
@@ -462,10 +483,34 @@
     var p = { seq:0, cities:{}, names:{} };
     CITIES.forEach(function(c){
       p.cities[c.key] = { stay:c.stay.slice(), pieces:[],
-        hotels:c.hotels.map(function(n){ return { id:'h' + (++p.seq), name:n, rooms:[] }; }) };
+        hotels:c.hotels.map(function(n){ var h = { id:'h' + (++p.seq), name:n, rooms:[], types:[] }; seedTypes(p, h); return h; }) };
     });
     return p;
   }
+  // Room types and nightly prices (rupees) for the hotels we already have quotes from. A hotel picks these up
+  // once, when it is first seen with no types; after that the Rates dialog is the only thing that changes them.
+  var RATE_PRESETS = [
+    { re:/vrm/i,       types:[['Room',2000],['Premium Room',3000],['Villa',5000],['Premium',6000]] },
+    { re:/nacin/i,     types:[['Type 6',500],['Type 4S',500],['Cottage',500]] },
+    { re:/aaryavart/i, types:[['Room',2500],['Special room',3500]] },
+    { re:/preeti/i,    types:[['Room',2000]] }
+  ];
+  function seedTypes(p, h){
+    if (h.types.length) return false;
+    for (var i = 0; i < RATE_PRESETS.length; i++){
+      if (RATE_PRESETS[i].re.test(h.name)){
+        h.types = RATE_PRESETS[i].types.map(function(t){ return { id:'t' + (++p.seq), name:t[0], rate:t[1] }; });
+        return true;
+      }
+    }
+    return false;
+  }
+  // A room's type: the one it was given, or the hotel's first type. Null when the hotel has no prices yet.
+  function typeOf(h, r){
+    for (var i = 0; i < h.types.length; i++){ if (h.types[i].id === r.t) return h.types[i]; }
+    return h.types[0] || null;
+  }
+  function rupees(n){ return '\u20B9' + Math.round(n).toLocaleString('en-IN'); }
   function mk(g, r, n, a, l){ return { id:++uid, g:g, r:r, n:n, a:a||null, l:l||null }; }
 
   // Read a saved plan. Anything odd in it is repaired or dropped rather than trusted. Returns null if unreadable.
@@ -482,10 +527,16 @@
       var cs = p.cities[c.key], ids = {};
       if (Array.isArray(rc.stay) && validDate(rc.stay[0]) && validDate(rc.stay[1]) && rc.stay[0] < rc.stay[1]) cs.stay = [rc.stay[0], rc.stay[1]];
       cs.hotels = (Array.isArray(rc.hotels) ? rc.hotels : []).map(function(h){
-        return { id:String(h.id), name:String(h.name || 'Hotel'), rooms:(Array.isArray(h.rooms) ? h.rooms : []).map(function(r){
+        var hh = { id:String(h.id), name:String(h.name || 'Hotel'), rooms:(Array.isArray(h.rooms) ? h.rooms : []).map(function(r){
           ids[String(r.id)] = 1;
-          return { id:String(r.id), name:String(r.name || 'Room'), beds:Math.max(1, parseInt(r.beds,10) || 1), extra:Math.max(0, parseInt(r.extra,10) || 0), locked:!!r.locked };
+          var o = { id:String(r.id), name:String(r.name || 'Room'), beds:Math.max(1, parseInt(r.beds,10) || 1), extra:Math.max(0, parseInt(r.extra,10) || 0), locked:!!r.locked };
+          if (r.t) o.t = String(r.t);
+          return o;
+        }), types:(Array.isArray(h.types) ? h.types : []).map(function(t){
+          return { id:String(t.id), name:String(t.name || 'Room'), rate:Math.max(0, Number(t.rate) || 0) };
         }) };
+        if (!Array.isArray(h.types)) seedTypes(p, hh);   // plans saved before rates existed
+        return hh;
       });
       cs.pieces = (Array.isArray(rc.pieces) ? rc.pieces : []).map(function(q){
         var r = String(q.r || ''), custom = validDate(q.a) && validDate(q.l) && q.a < q.l;
@@ -506,7 +557,8 @@
       out.cities[c.key] = {
         stay: cs.stay.slice(),
         hotels: cs.hotels.map(function(h){
-          return { id:h.id, name:h.name, rooms:h.rooms.map(function(r){ var o = { id:r.id, name:r.name, beds:r.beds, extra:r.extra }; if (r.locked) o.locked = true; return o; }) };
+          return { id:h.id, name:h.name, types:h.types.map(function(t){ return { id:t.id, name:t.name, rate:t.rate }; }),
+            rooms:h.rooms.map(function(r){ var o = { id:r.id, name:r.name, beds:r.beds, extra:r.extra }; if (r.locked) o.locked = true; if (r.t) o.t = r.t; return o; }) };
         }),
         pieces: cs.pieces.filter(function(p){ return !(p.r === '' && !p.a && count[p.g] === 1); }).map(function(p){
           var o = { g:p.g, r:p.r, n:p.n };
@@ -741,7 +793,7 @@
   }
   function addHotel(){
     var cs = S.cities[city], h = null;
-    commit(function(){ h = { id:'h' + (++S.seq), name:'New hotel', rooms:[] }; cs.hotels.push(h); });
+    commit(function(){ h = { id:'h' + (++S.seq), name:'New hotel', rooms:[], types:[] }; cs.hotels.push(h); });
     focusName('[data-hn="' + h.id + '"]');
   }
   function delHotel(hid){
@@ -770,7 +822,10 @@
     var h = findHotel(city, t.getAttribute('data-hn')), v = t.value.trim();
     if (!h) return;
     if (!v){ t.value = h.name; toast('A hotel needs a name.'); return; }
-    if (v !== h.name) commit(function(){ h.name = v; }, '', true);
+    if (v === h.name) return;
+    var seeded = false;
+    commit(function(){ h.name = v; seeded = seedTypes(S, h); }, '', true);
+    if (seeded){ render(); toast('Room rates for ' + v + ' filled in. Check them under Rates.'); }
   }
 
   function openBulk(hid){
@@ -951,6 +1006,9 @@
           '<div class="room-b">' +
             '<span class="st">Beds <button class="mini" data-act="beds-" data-id="' + r.id + '" aria-label="Fewer beds">&minus;</button><b>' + r.beds + '</b><button class="mini" data-act="beds+" data-id="' + r.id + '" aria-label="More beds">+</button></span>' +
             '<span class="st">Extra <button class="mini" data-act="extra-" data-id="' + r.id + '" aria-label="Fewer extra beds">&minus;</button><b>' + r.extra + '</b><button class="mini" data-act="extra+" data-id="' + r.id + '" aria-label="More extra beds">+</button></span>' +
+            (hh.types.length > 1 ? '<select class="rtype" data-rt="' + r.id + '" aria-label="Room type">' + hh.types.map(function(t){
+              return '<option value="' + t.id + '"' + (typeOf(hh, r) === t ? ' selected' : '') + '>' + esc(t.name) + '</option>';
+            }).join('') + '</select>' : '') +
           '</div>' +
           '<div class="room-s">' + status + '</div>' +
           '<div class="room-c">' + all.map(chipHtml).join('') + '</div>' +
@@ -964,7 +1022,8 @@
               '<span class="hs free">' + (hh.rooms.length - occ) + ' free' + (F.night ? ' on ' + fmtDay(F.night) : '') + '</span>' +
               '<span class="hs" title="Each room counts once per night someone sleeps in it">' + plural(nights, 'room night', 'room nights') + '</span>'
             : '') + '</span>' +
-          '<span class="hbtns"><button class="pill" data-act="add-room" data-id="' + hh.id + '">Add room</button>' +
+          '<span class="hbtns"><button class="pill" data-act="rates" data-id="' + hh.id + '">' + (hh.types.length ? 'Rates' : 'Set rates') + '</button>' +
+            '<button class="pill" data-act="add-room" data-id="' + hh.id + '">Add room</button>' +
             '<button class="pill" data-act="add-rooms" data-id="' + hh.id + '">Add several</button>' +
             '<button class="pill" data-act="del-hotel" data-id="' + hh.id + '">Remove hotel</button></span></div>' +
         (hh.rooms.length
@@ -1118,6 +1177,98 @@
   function openLists(){ $('listsBody').innerHTML = listsHtml(); $('listsOv').classList.remove('hidden'); }
   function closeLists(){ $('listsOv').classList.add('hidden'); }
   function printLists(){ $('printArea').innerHTML = '<h4 style="margin-top:0">Rohit &amp; Aditi: rooming lists</h4>' + listsHtml(); window.print(); }
+  // ---------- room types, rates and the cost estimate ----------
+  function setType(t){
+    var rid = t.getAttribute('data-rt'), v = t.value;
+    commit(function(){ var r = findRoom(city, rid); if (r) r.t = v; }, '', true);
+  }
+  var rateHotel = '', rateDraft = [];
+  function openRates(hid){
+    var h = findHotel(city, hid);
+    if (!h) return;
+    rateHotel = hid; askBtns = [];
+    rateDraft = h.types.map(function(t){ return { id:t.id, name:t.name, rate:String(t.rate) }; });
+    if (!rateDraft.length) rateDraft.push({ id:'', name:'Room', rate:'' });
+    drawRates();
+    $('ov').classList.remove('hidden');
+  }
+  function drawRates(focusLast){
+    var h = findHotel(city, rateHotel);
+    $('ovModal').innerHTML = '<h3>Room rates</h3><div class="sub">' + esc(h.name) + '. Price per room per night, in rupees. The first type is what new rooms start as.</div>' +
+      '<div class="rthead"><label>Room type</label><label>Per night</label><span></span></div>' +
+      rateDraft.map(function(t, i){
+        return '<div class="rtrow"><input data-rtn="' + i + '" value="' + esc(t.name) + '" aria-label="Room type name">' +
+          '<input data-rtr="' + i + '" type="number" min="0" step="50" inputmode="numeric" value="' + esc(t.rate) + '" aria-label="Price per night">' +
+          '<button class="mini" data-act="rt-del" data-id="' + i + '" aria-label="Remove this type"' + (rateDraft.length < 2 ? ' disabled' : '') + '>&times;</button></div>';
+      }).join('') +
+      '<button class="pill" data-act="rt-add">Add a room type</button>' +
+      '<div class="err" id="rtErr"></div>' +
+      '<div class="row"><button class="btn ghost" data-ask="x">Cancel</button><button class="btn" data-act="rt-save">Save rates</button></div>';
+    if (focusLast){ var ins = $('ovModal').querySelectorAll('[data-rtn]'); ins[ins.length - 1].focus(); }
+  }
+  function readRates(){
+    rateDraft.forEach(function(t, i){
+      var n = $('ovModal').querySelector('[data-rtn="' + i + '"]'), r = $('ovModal').querySelector('[data-rtr="' + i + '"]');
+      if (n) t.name = n.value; if (r) t.rate = r.value;
+    });
+  }
+  function saveRates(){
+    var h = findHotel(city, rateHotel);
+    if (!h) return closeAsk();
+    readRates();
+    for (var i = 0; i < rateDraft.length; i++){
+      var t = rateDraft[i];
+      if (!t.name.trim()){ $('rtErr').textContent = 'Give every room type a name.'; return; }
+      if (!(String(t.rate).trim() !== '' && Number(t.rate) >= 0)){ $('rtErr').textContent = 'Enter a price for ' + t.name.trim() + '.'; return; }
+    }
+    commit(function(){
+      h.types = rateDraft.map(function(t){ return { id:t.id || 't' + (++S.seq), name:t.name.trim(), rate:Number(t.rate) }; });
+      // rooms whose type was removed fall back to the first type
+      h.rooms.forEach(function(r){ if (r.t && !h.types.some(function(t){ return t.id === r.t; })) delete r.t; });
+    });
+    closeAsk();
+    toast('Rates saved for ' + h.name);
+  }
+  function billHtml(){
+    var h = '', grand = 0, missing = [];
+    CITIES.forEach(function(c){
+      var cs = S.cities[c.key];
+      if (!cs.hotels.length) return;
+      h += '<h4>' + c.label + '</h4><p class="muted">Default stay: ' + fmtDow(cs.stay[0]) + ' to ' + fmtDow(cs.stay[1]) + '.</p>';
+      cs.hotels.forEach(function(hh){
+        h += '<h5>' + esc(hh.name) + '</h5>';
+        var lines = [], unpriced = 0, total = 0, byType = {};
+        hh.rooms.forEach(function(r){
+          var n = roomNights(c.key, r.id);
+          if (!n) return;
+          var t = typeOf(hh, r);
+          if (!t){ unpriced += n; return; }
+          var b = byType[t.id] || (byType[t.id] = { t:t, rooms:0, nights:0 });
+          b.rooms++; b.nights += n;
+        });
+        hh.types.forEach(function(t){ if (byType[t.id]) lines.push(byType[t.id]); });
+        if (!lines.length && !unpriced){ h += '<p class="muted">No one is booked here yet.</p>'; return; }
+        h += '<div class="tablescroll"><table><thead><tr><th>Room type</th><th class="num">Rooms</th><th class="num">Room nights</th><th class="num">Per night</th><th class="num">Amount</th></tr></thead><tbody>' +
+          lines.map(function(b){
+            total += b.nights * b.t.rate;
+            return '<tr><td>' + esc(b.t.name) + '</td><td class="num">' + b.rooms + '</td><td class="num">' + b.nights + '</td><td class="num">' + rupees(b.t.rate) + '</td><td class="num">' + rupees(b.nights * b.t.rate) + '</td></tr>';
+          }).join('') +
+          (unpriced ? '<tr><td colspan="2">No rates set</td><td class="num">' + unpriced + '</td><td class="num">?</td><td class="num">?</td></tr>' : '') +
+          '<tr class="sub"><td colspan="4">' + esc(hh.name) + ' total</td><td class="num">' + rupees(total) + (unpriced ? ' + ?' : '') + '</td></tr>' +
+          '</tbody></table></div>';
+        if (unpriced) missing.push(hh.name);
+        grand += total;
+      });
+    });
+    h += '<div class="bill-total"><span>Estimated total</span><span>' + rupees(grand) + '</span></div>';
+    h += '<p class="muted" style="margin-top:10px">Base room prices only: no extra beds, no taxes. A room is charged for each night at least one guest sleeps in it; people marked no longer attending are left out.' +
+      (missing.length ? ' Not counted, because they have no rates: ' + missing.map(esc).join(', ') + '. Use Rates next to the hotel name.' : '') + '</p>';
+    return h;
+  }
+  function openBill(){ $('billBody').innerHTML = billHtml(); $('billOv').classList.remove('hidden'); }
+  function closeBill(){ $('billOv').classList.add('hidden'); }
+  function printBill(){ $('printArea').innerHTML = '<h4 style="margin-top:0">Rohit &amp; Aditi: estimated room cost</h4>' + billHtml(); window.print(); }
+
   function downloadCsv(){
     var csv = listRows().map(function(r){
       return r.map(function(v){ v = String(v==null?'':v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(',');
@@ -1196,6 +1347,13 @@
     if (a === 'retry') return saveNow();
     if (a === 'undo') return doUndo();
     if (a === 'lists') return openLists();
+    if (a === 'bill') return openBill();
+    if (a === 'bill-close') return closeBill();
+    if (a === 'bill-print') return printBill();
+    if (a === 'rates') return openRates(id);
+    if (a === 'rt-add'){ readRates(); rateDraft.push({ id:'', name:'', rate:'' }); drawRates(true); return; }
+    if (a === 'rt-del'){ readRates(); rateDraft.splice(Number(id), 1); drawRates(); return; }
+    if (a === 'rt-save') return saveRates();
     if (a === 'lists-close') return closeLists();
     if (a === 'lists-print') return printLists();
     if (a === 'lists-csv') return downloadCsv();
@@ -1224,6 +1382,7 @@
     if (t.id === 'bkGo') return bulkGo();
     if (t.id === 'ov') return closeAsk();
     if (t.id === 'listsOv') return closeLists();
+    if (t.id === 'billOv') return closeBill();
     var a = t.closest('[data-act]');
     if (a) return act(a.getAttribute('data-act'), a.getAttribute('data-id'));
     var ct = t.closest('[data-city]');
@@ -1338,6 +1497,7 @@
     if (!t || !S) return;
     if (t.hasAttribute('data-rn')) return renameRoom(t);
     if (t.hasAttribute('data-hn')) return renameHotel(t);
+    if (t.hasAttribute('data-rt')) return setType(t);
     if (t.hasAttribute('data-d')) return dateChanged(t);
     if (t.id === 'stayA' || t.id === 'stayL') return stayChanged(t);
   });
