@@ -148,6 +148,19 @@
   .mini{width:24px;height:24px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid var(--gold-soft);background:var(--bg);color:var(--ink);cursor:pointer;font:15px/1 'Mukta',sans-serif;padding:0}
   .mini:hover{border-color:var(--gold);background:var(--halo)}
   .room-s{font-size:12.5px;color:var(--ink-soft)}
+  .rbadge{flex:0 0 auto;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .rbadge.full{background:rgba(176,141,74,.2);color:var(--gold-deep)}
+  .rbadge.free{background:rgba(88,137,95,.16);color:var(--yes)}
+  .rbadge.over{background:rgba(180,87,92,.18);color:var(--no)}
+  .grip{flex:0 0 auto;width:14px;height:22px;cursor:grab;color:var(--ink-soft);display:inline-flex;align-items:center;justify-content:center}
+  .grip:hover{color:var(--ink)}
+  .room-f{display:flex;justify-content:flex-end;margin-top:auto}
+  .lockbtn{font-size:11.5px;padding:3px 10px}
+  .room.locked{background-image:repeating-linear-gradient(135deg,rgba(176,141,74,.16) 0 7px,transparent 7px 15px)}
+  .room.locked .lockbtn{background:var(--maroon);color:var(--btn-text);border-color:var(--maroon)}
+  .room.drop-before{box-shadow:-4px 0 0 var(--gold)}
+  .room.drop-after{box-shadow:4px 0 0 var(--gold)}
+  .hotel.drop-into{outline:2px dashed var(--gold);outline-offset:6px;border-radius:12px}
   .room-c{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;flex:1}
   .room.over{border-color:var(--no);box-shadow:0 0 0 2px rgba(180,87,92,.2)}
   .room.over .room-s{color:var(--no);font-weight:600}
@@ -468,7 +481,7 @@
       cs.hotels = (Array.isArray(rc.hotels) ? rc.hotels : []).map(function(h){
         return { id:String(h.id), name:String(h.name || 'Hotel'), rooms:(Array.isArray(h.rooms) ? h.rooms : []).map(function(r){
           ids[String(r.id)] = 1;
-          return { id:String(r.id), name:String(r.name || 'Room'), beds:Math.max(1, parseInt(r.beds,10) || 1), extra:Math.max(0, parseInt(r.extra,10) || 0) };
+          return { id:String(r.id), name:String(r.name || 'Room'), beds:Math.max(1, parseInt(r.beds,10) || 1), extra:Math.max(0, parseInt(r.extra,10) || 0), locked:!!r.locked };
         }) };
       });
       cs.pieces = (Array.isArray(rc.pieces) ? rc.pieces : []).map(function(q){
@@ -490,7 +503,7 @@
       out.cities[c.key] = {
         stay: cs.stay.slice(),
         hotels: cs.hotels.map(function(h){
-          return { id:h.id, name:h.name, rooms:h.rooms.map(function(r){ return { id:r.id, name:r.name, beds:r.beds, extra:r.extra }; }) };
+          return { id:h.id, name:h.name, rooms:h.rooms.map(function(r){ var o = { id:r.id, name:r.name, beds:r.beds, extra:r.extra }; if (r.locked) o.locked = true; return o; }) };
         }),
         pieces: cs.pieces.filter(function(p){ return !(p.r === '' && !p.a && count[p.g] === 1); }).map(function(p){
           var o = { g:p.g, r:p.r, n:p.n };
@@ -635,6 +648,9 @@
   function moveTo(pid, target, k){
     var cs = S.cities[city], p = findPiece(pid);
     if (!p || p.r === target) return;
+    // a locked room keeps exactly the guests it has: nobody moves in or out
+    var from = findRoom(city, p.r), to = findRoom(city, target);
+    if ((from && from.locked) || (to && to.locked)){ toast((from && from.locked ? from : to).name + ' is locked. Unlock it to change who is in it.'); return; }
     k = Math.min(k || p.n, p.n);
     if (target === '' || target === 'none'){ commit(function(){ part(cs, p, target, k); sel = null; }); return; }
     var room = findRoom(city, target);
@@ -700,6 +716,7 @@
   function delRoom(rid){
     var cs = S.cities[city], r = findRoom(city, rid);
     if (!r) return;
+    if (r.locked){ toast(r.name + ' is locked. Unlock it first.'); return; }
     var n = 0;
     roomPieces(city, rid).forEach(function(p){ n += p.n; });
     var go = function(){
@@ -911,12 +928,15 @@
         }
         var cls = '';
         if (over) cls = ' over';
-        else if (selP && selP.r !== r.id && FL[selP.id] !== 'gone'){
+        else if (selP && selP.r !== r.id && FL[selP.id] !== 'gone' && !r.locked){
           var f = freeFor(selP, r);
           cls = f >= sel.k ? ' fit' : (f > 0 ? ' part' : '');
         }
-        cards += '<div class="room zone' + cls + '" data-zone="' + r.id + '">' +
-          '<div class="room-h"><input class="rname" data-rn="' + r.id + '" value="' + esc(r.name) + '" aria-label="Room name">' +
+        var badge = (u > cap ? '<span class="rbadge over">Over by ' + (u - cap) + '</span>'
+          : (u === cap ? '<span class="rbadge full">Full</span>' : '<span class="rbadge free">' + (cap - u) + ' free</span>'));
+        cards += '<div class="room zone' + cls + (r.locked ? ' locked' : '') + '" data-zone="' + r.id + '">' +
+          '<div class="room-h">' + (FINE ? '<span class="grip" draggable="true" data-grip="' + r.id + '" title="Drag to move this room" aria-hidden="true"><svg width="8" height="14" viewBox="0 0 8 14" fill="currentColor"><circle cx="2" cy="2" r="1.3"/><circle cx="6" cy="2" r="1.3"/><circle cx="2" cy="7" r="1.3"/><circle cx="6" cy="7" r="1.3"/><circle cx="2" cy="12" r="1.3"/><circle cx="6" cy="12" r="1.3"/></svg></span>' : '') +
+            '<input class="rname" data-rn="' + r.id + '" value="' + esc(r.name) + '" aria-label="Room name">' + badge +
             '<button class="mini" data-act="del-room" data-id="' + r.id + '" aria-label="Remove room" title="Remove room">&times;</button></div>' +
           '<div class="room-b">' +
             '<span class="st">Beds <button class="mini" data-act="beds-" data-id="' + r.id + '" aria-label="Fewer beds">&minus;</button><b>' + r.beds + '</b><button class="mini" data-act="beds+" data-id="' + r.id + '" aria-label="More beds">+</button></span>' +
@@ -924,9 +944,10 @@
           '</div>' +
           '<div class="room-s">' + status + '</div>' +
           '<div class="room-c">' + all.map(chipHtml).join('') + '</div>' +
+          '<div class="room-f"><button class="pill lockbtn" data-act="lock" data-id="' + r.id + '" title="' + (r.locked ? 'Unlock to change who is in this room' : 'Lock so nobody moves in or out') + '">' + (r.locked ? 'Unlock' : 'Lock') + '</button></div>' +
         '</div>';
       });
-      return '<div class="hotel">' +
+      return '<div class="hotel" data-h="' + hh.id + '">' +
         '<div class="hotel-h"><input class="hname" data-hn="' + hh.id + '" value="' + esc(hh.name) + '" aria-label="Hotel name">' +
           '<span class="hmeta">' + plural(hh.rooms.length, 'room', 'rooms') + ', ' + plural(beds, 'bed', 'beds') + (extra ? ' + ' + extra + ' extra' : '') +
             (hh.rooms.length ? ', ' + free + ' free' + (F.night ? ' on ' + fmtDay(F.night) : '') : '') + '</span>' +
@@ -1142,6 +1163,7 @@
     if (a === 'add-room') return addRoom(id);
     if (a === 'add-rooms') return openBulk(id);
     if (a === 'del-room') return delRoom(id);
+    if (a === 'lock'){ var lr = findRoom(city, id); if (lr) commit(function(){ lr.locked = !lr.locked; }); return; }
     if (a === 'beds-') return bump(id, 'beds', -1);
     if (a === 'beds+') return bump(id, 'beds', 1);
     if (a === 'extra-') return bump(id, 'extra', -1);
@@ -1200,23 +1222,70 @@
     if (z && sel) moveTo(sel.id, z.getAttribute('data-zone'), sel.k);
   });
 
-  // native drag and drop (mouse)
-  var dragId = null, hot = null;
+  // native drag and drop (mouse): guests by their card, rooms by the handle next to the room name
+  var dragId = null, hot = null, dragRoom = null, roomMark = null;
   function setHot(z){ if (hot === z) return; if (hot) hot.classList.remove('hot'); hot = z; if (hot) hot.classList.add('hot'); }
+  function markRoom(el, cls){
+    if (roomMark){ roomMark.classList.remove('drop-before', 'drop-after', 'drop-into'); }
+    roomMark = el; if (el) el.classList.add(cls);
+  }
+  // where a dragged room would land: before or after the card under the pointer, or at the end of a hotel
+  function roomTarget(e){
+    var t = elOf(e), card = t && t.closest('.room[data-zone]'), hotel = t && t.closest('.hotel[data-h]');
+    if (!hotel) return null;
+    if (card && card.getAttribute('data-zone') !== dragRoom){
+      var b = card.getBoundingClientRect();
+      return { hid: hotel.getAttribute('data-h'), ref: card.getAttribute('data-zone'), after: e.clientX > b.left + b.width / 2, el: card };
+    }
+    if (card) return { hid: hotel.getAttribute('data-h'), ref: dragRoom, after: false, el: null };
+    return { hid: hotel.getAttribute('data-h'), ref: null, after: true, el: hotel };
+  }
+  function moveRoom(rid, hid, ref, after){
+    var cs = S.cities[city], src = null, room = null, dst = findHotel(city, hid);
+    cs.hotels.forEach(function(h){ h.rooms.forEach(function(x){ if (x.id === rid){ src = h; room = x; } }); });
+    if (!room || !dst || ref === rid) return;
+    commit(function(){
+      src.rooms = src.rooms.filter(function(x){ return x.id !== rid; });
+      var idx = -1;
+      dst.rooms.forEach(function(x, i){ if (x.id === ref) idx = i; });
+      if (idx < 0) dst.rooms.push(room); else dst.rooms.splice(after ? idx + 1 : idx, 0, room);
+    });
+  }
   document.addEventListener('dragstart', function(e){
-    var t = elOf(e), ch = t && t.closest('.chip[data-p]');
+    var t = elOf(e), gp = t && t.closest('[data-grip]');
+    if (gp){
+      dragRoom = gp.getAttribute('data-grip');
+      e.dataTransfer.effectAllowed = 'move';
+      try { e.dataTransfer.setData('text/plain', 'room'); e.dataTransfer.setDragImage(gp.closest('.room'), 24, 18); } catch(_){}
+      return;
+    }
+    var ch = t && t.closest('.chip[data-p]');
     if (!ch) return;
     dragId = Number(ch.getAttribute('data-p'));
     e.dataTransfer.effectAllowed = 'move';
     try { e.dataTransfer.setData('text/plain', String(dragId)); } catch(_){}
   });
   document.addEventListener('dragover', function(e){
+    if (dragRoom !== null){
+      var rt = roomTarget(e);
+      markRoom(rt && rt.el, rt && rt.el ? (rt.el.classList.contains('hotel') ? 'drop-into' : (rt.after ? 'drop-after' : 'drop-before')) : '');
+      if (rt){ e.preventDefault(); e.dataTransfer.dropEffect = 'move'; }
+      return;
+    }
     if (dragId === null) return;
     var t = elOf(e), z = t && t.closest('[data-zone]');
     setHot(z || null);
     if (z){ e.preventDefault(); e.dataTransfer.dropEffect = 'move'; }
   });
   document.addEventListener('drop', function(e){
+    if (dragRoom !== null){
+      var rt = roomTarget(e), rid = dragRoom;
+      dragRoom = null; markRoom(null);
+      if (!rt) return;
+      e.preventDefault();
+      moveRoom(rid, rt.hid, rt.ref, rt.after);
+      return;
+    }
     if (dragId === null) return;
     var t = elOf(e), z = t && t.closest('[data-zone]'), id = dragId;
     dragId = null; setHot(null);
@@ -1225,7 +1294,7 @@
     sel = null;
     moveTo(id, z.getAttribute('data-zone'));
   });
-  document.addEventListener('dragend', function(){ dragId = null; setHot(null); });
+  document.addEventListener('dragend', function(){ dragId = null; dragRoom = null; setHot(null); markRoom(null); });
 
   // Dates apply as soon as they are a real date in range, without redrawing the box being typed in.
   function dateChanged(t){
