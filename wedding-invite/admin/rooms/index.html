@@ -136,7 +136,11 @@
   .hname{flex:0 1 310px;min-width:150px;border:1px solid transparent;background:transparent;border-radius:9px;padding:2px 8px;margin-left:-8px;font-family:'Cormorant Garamond',serif;font-weight:700;font-size:27px;color:var(--accent-ink)}
   .hname:hover,.rname:hover{border-color:var(--gold-soft)}
   .hname:focus,.rname:focus{outline:none;border-color:var(--gold);background:var(--surface);box-shadow:0 0 0 3px var(--halo)}
-  .hmeta{font-size:13px;color:var(--ink-soft);flex:1;min-width:160px}
+  .hmeta{flex:1;min-width:160px;display:flex;flex-wrap:wrap;gap:6px}
+  .hs{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap;border:1px solid var(--gold-soft);color:var(--ink-soft);background:var(--surface)}
+  .hs.occ{background:rgba(176,141,74,.2);border-color:transparent;color:var(--gold-deep)}
+  .hs.free{background:rgba(88,137,95,.16);border-color:transparent;color:var(--yes)}
+  .hs.xb{background:var(--halo);color:var(--accent-ink)}
   .hbtns{display:flex;gap:6px;flex-wrap:wrap}
   .rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:12px}
   .room{background:var(--surface);border:1px solid var(--gold-soft);border-radius:14px;padding:10px 12px 12px;display:flex;flex-direction:column;gap:7px;min-height:136px;box-shadow:0 18px 40px -38px rgba(74,27,34,.6);transition:border-color .15s,box-shadow .15s}
@@ -909,13 +913,13 @@
   function renderHotels(){
     var cs = S.cities[city], selP = sel && findPiece(sel.id);
     var h = cs.hotels.map(function(hh){
-      var beds = 0, extra = 0, free = 0, cards = '';
+      var extra = 0, occ = 0, cards = '';
       hh.rooms.forEach(function(r){
         var all = cs.pieces.filter(function(p){ return p.r === r.id; });
         var cap = r.beds + r.extra, pk = roomPeak(city, r.id);
         var u = F.night ? occOn(cs, roomPieces(city, r.id), F.night) : pk.n;
         var over = pk.n > cap;
-        beds += r.beds; extra += r.extra; free += Math.max(0, cap - u);
+        extra += r.extra; if (F.night ? u > 0 : all.length) occ++;
         if (F.rooms === 'free' && cap - u <= 0) return;
         if (F.rooms === 'empty' && all.length) return;
         if (F.rooms === 'over' && !over) return;
@@ -950,8 +954,12 @@
       });
       return '<div class="hotel" data-h="' + hh.id + '">' +
         '<div class="hotel-h"><input class="hname" data-hn="' + hh.id + '" value="' + esc(hh.name) + '" aria-label="Hotel name">' +
-          '<span class="hmeta">' + plural(hh.rooms.length, 'room', 'rooms') + ', ' + plural(beds, 'bed', 'beds') + (extra ? ' + ' + extra + ' extra' : '') +
-            (hh.rooms.length ? ', ' + free + ' free' + (F.night ? ' on ' + fmtDay(F.night) : '') : '') + '</span>' +
+          '<span class="hmeta">' + (hh.rooms.length
+            ? '<span class="hs">' + plural(hh.rooms.length, 'room', 'rooms') + '</span>' +
+              '<span class="hs occ">' + occ + ' occupied' + (F.night ? ' on ' + fmtDay(F.night) : '') + '</span>' +
+              '<span class="hs free">' + (hh.rooms.length - occ) + ' free</span>' +
+              (extra ? '<span class="hs xb">' + plural(extra, 'extra bed', 'extra beds') + ' needed</span>' : '')
+            : '') + '</span>' +
           '<span class="hbtns"><button class="pill" data-act="add-room" data-id="' + hh.id + '">Add room</button>' +
             '<button class="pill" data-act="add-rooms" data-id="' + hh.id + '">Add several</button>' +
             '<button class="pill" data-act="del-hotel" data-id="' + hh.id + '">Remove hotel</button></span></div>' +
