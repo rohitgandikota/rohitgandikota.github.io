@@ -107,6 +107,11 @@
   .act{display:inline-flex;gap:6px;flex-wrap:wrap}
   .act a,.act button{text-decoration:none;font-size:12px;border:1px solid var(--gold);border-radius:999px;padding:4px 9px;white-space:nowrap;background:transparent;color:var(--ink);cursor:pointer;font-family:inherit}
   .act a:hover,.act button:hover{background:var(--halo)}
+  .act .rsvpbtn{border-color:var(--maroon);background:var(--maroon);color:var(--btn-text)}
+  .act .rsvpbtn:hover{background:var(--maroon);filter:brightness(1.1)}
+  .rvstep{display:flex;align-items:center;gap:14px;margin-top:4px}
+  .rvstep button{width:38px;height:38px;border-radius:50%;border:1px solid var(--gold);background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer}
+  .rvstep b{font-family:'Cormorant Garamond',serif;font-size:30px;min-width:30px;text-align:center;color:var(--accent-ink)}
   .act .shagunbtn{border-color:var(--rosewood);color:var(--accent-ink)}
   .act .shagunbtn[disabled]{opacity:.5;cursor:default;background:transparent}
   .muted{color:var(--ink-soft)}
@@ -147,7 +152,7 @@
   }
 
   /* add-guest modal */
-  #addModal{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(60,25,32,.45);backdrop-filter:blur(2px)}
+  #addModal,#rsvpModal{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(60,25,32,.45);backdrop-filter:blur(2px)}
   .modal{background:var(--surface);border:1px solid var(--gold-soft);border-radius:20px;padding:28px;width:100%;max-width:440px;box-shadow:0 40px 90px -40px rgba(74,27,34,.7);max-height:92vh;overflow-y:auto}
   .modal h3{margin:0 0 4px;font-family:'Cormorant Garamond',serif;font-weight:700;font-size:30px;color:var(--accent-ink)}
   .modal .sub{color:var(--ink-soft);font-size:14px;margin-bottom:18px}
@@ -207,6 +212,11 @@
   paint();
 })();
 </script>
+
+<!-- ===== RSVP ON A GUEST'S BEHALF ===== -->
+<div id="rsvpModal" class="hidden">
+  <div class="modal" id="rsvpBody"></div>
+</div>
 
 <!-- ===== KEY GATE ===== -->
 <div id="gate">
@@ -855,8 +865,82 @@
   $('rows').addEventListener('click', shagunRow);
   $('cards').addEventListener('click', shagunRow);
 
+  // ---------- RSVP on a guest's behalf ----------
+  // Saves through the same path as the guest's own invite page, so the Sheet looks exactly as if they had replied.
+  var rv = null;
+  function openRsvp(g){
+    var s = statusOf(g), inv = EV_KEYS.filter(function(k){ return invitedTo(g, k); }), ev = {};
+    inv.forEach(function(k){ ev[k] = s === 'yes' ? hasEv(g.events, k) : true; });
+    if (!inv.some(function(k){ return ev[k]; })) inv.forEach(function(k){ ev[k] = true; });
+    var m = String(g.meal||'').toLowerCase();
+    rv = { g:g, attending: s === 'pending' ? '' : s, inv:inv, ev:ev, n: Math.max(1, Number(g.guests)||1), max: partyOf(g),
+           meal: m.indexOf('non') >= 0 ? 'nonveg' : (m.indexOf('veg') >= 0 ? 'veg' : '') };
+    paintRsvp();
+    $('rsvpModal').classList.remove('hidden');
+  }
+  function chip(on, attr, label){ return '<div class="evpick' + (on ? ' on' : '') + '" ' + attr + '>' + label + '</div>'; }
+  function paintRsvp(){
+    var g = rv.g, s = statusOf(g), yes = rv.attending === 'yes';
+    var h = '<h3>' + esc(g.name) + '</h3><div class="sub">Currently: ' + (s === 'yes' ? 'attending' : (s === 'no' ? 'declined' : 'no reply yet')) + '</div>' +
+      '<label>Are they coming?</label><div class="row" style="margin:0;gap:8px">' +
+        chip(rv.attending === 'yes', 'data-rv="att" data-v="yes"', 'Coming') + chip(rv.attending === 'no', 'data-rv="att" data-v="no"', 'Not coming') + '</div>';
+    if (yes){
+      h += '<label>Which events</label><div class="row" style="margin:0;gap:8px">' +
+        rv.inv.map(function(k){ return chip(rv.ev[k], 'data-rv="ev" data-v="' + k + '"', EV_LABEL[k]); }).join('') + '</div>' +
+        '<label>How many people</label><div class="rvstep"><button data-rv="n" data-v="-1" aria-label="Fewer people">&minus;</button><b>' + rv.n + '</b>' +
+          '<button data-rv="n" data-v="1" aria-label="More people">+</button><span class="muted" style="font-size:13px">' +
+          (rv.n > rv.max ? 'More than the ' + rv.max + ' their invite allows' : 'Their invite allows up to ' + rv.max) + '</span></div>' +
+        '<label>Meal</label><div class="row" style="margin:0;gap:8px">' +
+          chip(rv.meal === 'veg', 'data-rv="meal" data-v="veg"', 'Vegetarian') + chip(rv.meal === 'nonveg', 'data-rv="meal" data-v="nonveg"', 'Non-vegetarian') +
+          chip(rv.meal === '', 'data-rv="meal" data-v=""', 'Not sure') + '</div>';
+    }
+    h += '<div class="err" id="rsvpErr"></div><div class="row"><button class="btn ghost" data-rv="cancel">Cancel</button><button class="btn" data-rv="save" id="rsvpSave">Save RSVP</button></div>';
+    $('rsvpBody').innerHTML = h;
+  }
+  function saveGuestRsvp(){
+    var g = rv.g, err = function(t){ $('rsvpErr').textContent = t; };
+    if (!rv.attending) return err('Choose whether they are coming.');
+    var events = rv.attending === 'yes' ? rv.inv.filter(function(k){ return rv.ev[k]; }) : [];
+    if (rv.attending === 'yes' && !events.length) return err('Pick at least one event.');
+    var m = /[?&]t=([A-Za-z0-9]+)/.exec(String(g.inviteLink||''));
+    if (!m && !DEMO) return err('This guest has no invite link yet, so their RSVP cannot be saved.');
+    var yes = rv.attending === 'yes';
+    var body = { token: m ? m[1] : '', attending: rv.attending, guests: yes ? rv.n : 0, events: events, meal: yes ? rv.meal : '', song: g.song || '', message: g.message || '' };
+    var apply = function(){
+      g.status = yes ? 'Yes' : 'No'; g.guests = body.guests; g.events = events.map(function(k){ return EV_LABEL[k]; }).join(', ');
+      g.meal = body.meal === 'veg' ? 'Vegetarian' : (body.meal === 'nonveg' ? 'Non-vegetarian' : '');
+      g.respondedAt = new Date().toISOString();
+      $('rsvpModal').classList.add('hidden');
+      render(data);
+    };
+    if (DEMO) return apply();
+    $('rsvpSave').disabled = true; $('rsvpSave').textContent = 'Saving…';
+    fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(body) })
+      .then(function(r){ return r.json(); })
+      .then(function(res){ if (res && res.ok) apply(); else { $('rsvpSave').disabled = false; $('rsvpSave').textContent = 'Save RSVP'; err('Could not save: ' + ((res && res.error) || 'unknown error')); } })
+      .catch(function(){ $('rsvpSave').disabled = false; $('rsvpSave').textContent = 'Save RSVP'; err('Network error. Try again.'); });
+  }
+  $('rsvpModal').addEventListener('click', function(e){
+    if (e.target === this) return this.classList.add('hidden');
+    var t = e.target.closest('[data-rv]'); if (!t || !rv) return;
+    var k = t.getAttribute('data-rv'), v = t.getAttribute('data-v');
+    if (k === 'cancel') return $('rsvpModal').classList.add('hidden');
+    if (k === 'save') return saveGuestRsvp();
+    if (k === 'att') rv.attending = v;
+    if (k === 'ev') rv.ev[v] = !rv.ev[v];
+    if (k === 'n') rv.n = Math.max(1, Math.min(50, rv.n + Number(v)));
+    if (k === 'meal') rv.meal = v;
+    paintRsvp();
+  });
+  function rsvpRow(e){
+    var b = e.target.closest('.rsvpbtn'); if (!b) return;
+    var g = lastRows[Number(b.getAttribute('data-i'))]; if (g) openRsvp(g);
+  }
+  $('rows').addEventListener('click', rsvpRow);
+  $('cards').addEventListener('click', rsvpRow);
+
   function actsHtml(g, i){
-    var acts='<button class="rowcopy" data-i="'+i+'">⧉ Msg</button><button class="rowcopy" data-i="'+i+'" data-kind="remind">Remind</button>';
+    var acts='<button class="rsvpbtn" data-i="'+i+'">'+(statusOf(g)==='pending'?'RSVP':'Edit RSVP')+'</button><button class="rowcopy" data-i="'+i+'">⧉ Msg</button><button class="rowcopy" data-i="'+i+'" data-kind="remind">Remind</button>';
     // built from the current message each time, so edits to InviteMessage in the Sheet show up here too
     var phone = String(g.whatsapp||'').replace(/[^0-9]/g,''), msg = encodeURIComponent(msgFor(g));
     if (phone) acts+='<a href="https://wa.me/'+phone+'?text='+msg+'" target="_blank" rel="noopener">WhatsApp</a>';
