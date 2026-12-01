@@ -646,11 +646,12 @@
     });
     return best;
   }
-  // Nights a room is booked: every night at least one guest sleeps there, counted once however many share it.
+  // Nights a room is booked: from the earliest check-in to the latest check-out among its guests, gaps
+  // included, since the room is held the whole time. An empty room counts zero.
   function roomNights(ck, rid){
-    var cs = S.cities[ck], seen = {};
-    roomPieces(ck, rid).forEach(function(p){ for (var d = A(cs,p), l = L(cs,p); d < l; d = addDays(d, 1)) seen[d] = 1; });
-    return Object.keys(seen).length;
+    var cs = S.cities[ck], list = roomPieces(ck, rid), a = '', l = '';
+    list.forEach(function(p){ if (!a || A(cs,p) < a) a = A(cs,p); if (!l || L(cs,p) > l) l = L(cs,p); });
+    return list.length ? Math.round((utc(l) - utc(a)) / 864e5) : 0;
   }
   function roomPeak(ck, rid){
     var cs = S.cities[ck], list = roomPieces(ck, rid);
@@ -1020,7 +1021,7 @@
           '<span class="hmeta">' + (hh.rooms.length
             ? '<span class="hs">' + plural(hh.rooms.length, 'room', 'rooms') + '</span>' +
               '<span class="hs free">' + (hh.rooms.length - occ) + ' free' + (F.night ? ' on ' + fmtDay(F.night) : '') + '</span>' +
-              '<span class="hs" title="Each room counts once per night someone sleeps in it">' + plural(nights, 'room night', 'room nights') + '</span>'
+              '<span class="hs" title="Each room counts from its earliest check-in to its latest check-out">' + plural(nights, 'room night', 'room nights') + '</span>'
             : '') + '</span>' +
           '<span class="hbtns"><button class="pill" data-act="rates" data-id="' + hh.id + '">' + (hh.types.length ? 'Rates' : 'Set rates') + '</button>' +
             '<button class="pill" data-act="add-room" data-id="' + hh.id + '">Add room</button>' +
@@ -1261,7 +1262,7 @@
       });
     });
     h += '<div class="bill-total"><span>Estimated total</span><span>' + rupees(grand) + '</span></div>';
-    h += '<p class="muted" style="margin-top:10px">Base room prices only: no extra beds, no taxes. A room is charged for each night at least one guest sleeps in it; people marked no longer attending are left out.' +
+    h += '<p class="muted" style="margin-top:10px">Base room prices only: no extra beds, no taxes. Each room is charged from its earliest check-in to its latest check-out. Empty rooms and people marked no longer attending are left out.' +
       (missing.length ? ' Not counted, because they have no rates: ' + missing.map(esc).join(', ') + '. Use Rates next to the hotel name.' : '') + '</p>';
     return h;
   }
