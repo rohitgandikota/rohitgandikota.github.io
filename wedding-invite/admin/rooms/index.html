@@ -594,6 +594,12 @@
     });
     return best;
   }
+  // Nights a room is booked: every night at least one guest sleeps there, counted once however many share it.
+  function roomNights(ck, rid){
+    var cs = S.cities[ck], seen = {};
+    roomPieces(ck, rid).forEach(function(p){ for (var d = A(cs,p), l = L(cs,p); d < l; d = addDays(d, 1)) seen[d] = 1; });
+    return Object.keys(seen).length;
+  }
   function roomPeak(ck, rid){
     var cs = S.cities[ck], list = roomPieces(ck, rid);
     if (!list.length) return { n:0, night:'' };
@@ -911,13 +917,14 @@
   function renderHotels(){
     var cs = S.cities[city], selP = sel && findPiece(sel.id);
     var h = cs.hotels.map(function(hh){
-      var occ = 0, cards = '';
+      var occ = 0, nights = 0, cards = '';
       hh.rooms.forEach(function(r){
         var all = cs.pieces.filter(function(p){ return p.r === r.id; });
         var cap = r.beds + r.extra, pk = roomPeak(city, r.id);
         var u = F.night ? occOn(cs, roomPieces(city, r.id), F.night) : pk.n;
         var over = pk.n > cap;
         if (F.night ? u > 0 : all.length) occ++;
+        nights += roomNights(city, r.id);
         if (F.rooms === 'free' && cap - u <= 0) return;
         if (F.rooms === 'empty' && all.length) return;
         if (F.rooms === 'over' && !over) return;
@@ -954,7 +961,8 @@
         '<div class="hotel-h"><input class="hname" data-hn="' + hh.id + '" value="' + esc(hh.name) + '" aria-label="Hotel name">' +
           '<span class="hmeta">' + (hh.rooms.length
             ? '<span class="hs">' + plural(hh.rooms.length, 'room', 'rooms') + '</span>' +
-              '<span class="hs free">' + (hh.rooms.length - occ) + ' free' + (F.night ? ' on ' + fmtDay(F.night) : '') + '</span>'
+              '<span class="hs free">' + (hh.rooms.length - occ) + ' free' + (F.night ? ' on ' + fmtDay(F.night) : '') + '</span>' +
+              '<span class="hs" title="Each room counts once per night someone sleeps in it">' + plural(nights, 'room night', 'room nights') + '</span>'
             : '') + '</span>' +
           '<span class="hbtns"><button class="pill" data-act="add-room" data-id="' + hh.id + '">Add room</button>' +
             '<button class="pill" data-act="add-rooms" data-id="' + hh.id + '">Add several</button>' +
