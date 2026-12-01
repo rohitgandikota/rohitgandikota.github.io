@@ -132,6 +132,15 @@
   .hname:hover,.rname:hover{border-color:var(--gold-soft)}
   .hname:focus,.rname:focus{outline:none;border-color:var(--gold);background:var(--surface);box-shadow:0 0 0 3px var(--halo)}
   .hmeta{flex:1 0 auto;max-width:100%;display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none}
+  /* wide screens: name, counts and buttons share one line, and the name gives up width first.
+     Narrower screens: the buttons always sit on their own line under every hotel, so no hotel looks different. */
+  @media(min-width:1200px){
+    .hotel-h{flex-wrap:nowrap}
+    .hname{flex:0 1 auto;min-width:110px;field-sizing:content;max-width:340px}
+    .hmeta{flex:1 0 auto}
+    .hbtns{flex:0 0 auto;flex-wrap:nowrap}
+  }
+  @media(max-width:1199px){ .hbtns{flex-basis:100%} }
   .hs.xb{background:var(--halo);color:var(--accent-ink)}
   .hs{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap;border:1px solid var(--gold-soft);color:var(--ink-soft);background:var(--surface)}
   .hs.free{background:rgba(88,137,95,.16);border-color:transparent;color:var(--yes)}
@@ -955,11 +964,11 @@
         '</div>';
       });
       return '<div class="hotel" data-h="' + hh.id + '">' +
-        '<div class="hotel-h"><input class="hname" data-hn="' + hh.id + '" value="' + esc(hh.name) + '" aria-label="Hotel name">' +
+        '<div class="hotel-h"><input class="hname" data-hn="' + hh.id + '" size="' + Math.max(6, hh.name.length) + '" value="' + esc(hh.name) + '" aria-label="Hotel name">' +
           '<span class="hmeta">' + (hh.rooms.length
             ? '<span class="hs">' + plural(hh.rooms.length, 'room', 'rooms') + '</span>' +
               '<span class="hs free">' + (hh.rooms.length - occ) + ' free' + (F.night ? ' on ' + fmtDay(F.night) : '') + '</span>' +
-              '<span class="hs" title="Each room counts from its earliest check-in to its latest check-out">' + plural(nights, 'room night', 'room nights') + '</span>' +
+              '<span class="hs" title="Each room counts from its earliest check-in to its latest check-out">' + plural(nights, 'night', 'nights') + '</span>' +
               (extra ? '<span class="hs xb">' + plural(extra, 'extra bed', 'extra beds') + '</span>' : '')
             : '') + '</span>' +
           '<span class="hbtns"><button class="pill" data-act="rates" data-id="' + hh.id + '">' + (hh.types.length ? 'Rates' : 'Set rates') + '</button>' +
@@ -1082,7 +1091,7 @@
     var h = '';
     CITIES.forEach(function(c){
       if (c.key !== listsCity) return;
-      var cs = S.cities[c.key], days = {};
+      var cs = S.cities[c.key];
       h += '<h4>' + c.label + '</h4><p class="muted">Default stay: ' + fmtDow(cs.stay[0]) + ' to ' + fmtDow(cs.stay[1]) + '.</p>';
       cs.hotels.forEach(function(hh){
         h += '<h5>' + esc(hh.name) + '</h5>';
@@ -1090,23 +1099,12 @@
         h += '<div class="tablescroll"><table><thead><tr><th>Room</th><th>Beds</th><th>Guests</th><th>Check-in</th><th>Check-out</th></tr></thead><tbody>' + hh.rooms.map(function(r){
           var list = roomPieces(c.key, r.id), ra = '', rl = '';
           list.forEach(function(p){ if (!ra || A(cs,p) < ra) ra = A(cs,p); if (!rl || L(cs,p) > rl) rl = L(cs,p); });
-          list.forEach(function(p){
-            var a = A(cs,p), l = L(cs,p), who = esc(nameOf(p.g)) + ' (' + p.n + '), ' + esc(hh.name) + ' ' + esc(r.name);
-            (days[a] = days[a] || { arr:[], dep:[] }).arr.push(who);
-            (days[l] = days[l] || { arr:[], dep:[] }).dep.push(who);
-          });
           // a guest's own dates are shown only when they differ from the room's check-in and check-out
           return '<tr><td>' + esc(r.name) + '</td><td>' + r.beds + (r.extra ? ' + ' + r.extra : '') + '</td><td>' +
             (list.map(function(p){ return esc(nameOf(p.g)) + ' (' + p.n + ')' + (A(cs,p) !== ra || L(cs,p) !== rl ? ', ' + fmtRange(A(cs,p), L(cs,p)) : ''); }).join('<br>') || '<span class="muted">Empty</span>') +
             '</td><td>' + (ra ? fmtDow(ra) : '') + '</td><td>' + (rl ? fmtDow(rl) : '') + '</td></tr>';
         }).join('') + '</tbody></table></div>';
       });
-      var dl = Object.keys(days).sort();
-      h += '<h5>Arrivals and departures</h5>' + (dl.length
-        ? '<div class="tablescroll"><table><thead><tr><th>Day</th><th>Arriving</th><th>Leaving</th></tr></thead><tbody>' + dl.map(function(d){
-            return '<tr><td>' + fmtDow(d) + '</td><td>' + (days[d].arr.join('<br>') || '') + '</td><td>' + (days[d].dep.join('<br>') || '') + '</td></tr>';
-          }).join('') + '</tbody></table></div>'
-        : '<p class="muted">No one is in a room yet.</p>');
       h += '<h4>Rooms to book</h4>';
       cs.hotels.forEach(function(hh){ h += '<h5>' + esc(hh.name) + '</h5>' + bookingHtml(c.key, hh); });
     });
