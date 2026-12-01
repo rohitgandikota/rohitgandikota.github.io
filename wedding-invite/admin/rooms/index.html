@@ -162,10 +162,10 @@
   .grip{flex:0 0 auto;width:14px;height:22px;cursor:grab;color:var(--ink-soft);display:inline-flex;align-items:center;justify-content:center}
   .grip:hover{color:var(--ink)}
   .hgrip{height:30px;width:18px;margin-right:4px}
+  .grip{-webkit-user-select:none;user-select:none}
   /* while a hotel is being moved, every hotel shrinks to its name line */
   #hotels.hdrag .rooms,#hotels.hdrag .hotel>.empty,#hotels.hdrag .hbtns,#hotels.hdrag>.btn{display:none}
-  #hotels.hdrag .hotel{border:1px dashed var(--gold-soft);border-radius:12px;padding:6px 12px;margin-bottom:10px}
-  #hotels.hdrag .hotel-h{margin-bottom:0}
+  #hotels.hdrag{-webkit-user-select:none;user-select:none}
   .hotel.drop-above{box-shadow:0 -4px 0 var(--gold)}
   .hotel.drop-below{box-shadow:0 4px 0 var(--gold)}
   .room-f{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:auto}
