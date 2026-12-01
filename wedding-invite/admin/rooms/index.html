@@ -162,6 +162,8 @@
   .grip{flex:0 0 auto;width:14px;height:22px;cursor:grab;color:var(--ink-soft);display:inline-flex;align-items:center;justify-content:center}
   .grip:hover{color:var(--ink)}
   .hgrip{height:30px;width:18px;margin-right:4px}
+  #hotels.hdrag .hotel.hmoving{opacity:.45}
+  body.hgrabbing,body.hgrabbing *{cursor:grabbing !important}
   .grip{-webkit-user-select:none;user-select:none}
   /* while a hotel is being moved, every hotel shrinks to its name line */
   #hotels.hdrag .rooms,#hotels.hdrag .hotel>.empty,#hotels.hdrag .hbtns,#hotels.hdrag>.btn{display:none}
@@ -971,7 +973,7 @@
         '</div>';
       });
       return '<div class="hotel" data-h="' + hh.id + '">' +
-        '<div class="hotel-h">' + (FINE ? '<span class="grip hgrip" draggable="true" data-hgrip="' + hh.id + '" title="Drag to move this hotel" aria-hidden="true"><svg width="10" height="18" viewBox="0 0 8 14" fill="currentColor"><circle cx="2" cy="2" r="1.3"/><circle cx="6" cy="2" r="1.3"/><circle cx="2" cy="7" r="1.3"/><circle cx="6" cy="7" r="1.3"/><circle cx="2" cy="12" r="1.3"/><circle cx="6" cy="12" r="1.3"/></svg></span>' : '') + '<input class="hname" data-hn="' + hh.id + '" size="' + Math.max(6, hh.name.length) + '" value="' + esc(hh.name) + '" aria-label="Hotel name">' +
+        '<div class="hotel-h">' + (FINE ? '<span class="grip hgrip" data-hgrip="' + hh.id + '" title="Drag to move this hotel" aria-hidden="true"><svg width="10" height="18" viewBox="0 0 8 14" fill="currentColor"><circle cx="2" cy="2" r="1.3"/><circle cx="6" cy="2" r="1.3"/><circle cx="2" cy="7" r="1.3"/><circle cx="6" cy="7" r="1.3"/><circle cx="2" cy="12" r="1.3"/><circle cx="6" cy="12" r="1.3"/></svg></span>' : '') + '<input class="hname" data-hn="' + hh.id + '" size="' + Math.max(6, hh.name.length) + '" value="' + esc(hh.name) + '" aria-label="Hotel name">' +
           '<span class="hmeta">' + (hh.rooms.length
             ? '<span class="hs">' + plural(hh.rooms.length, 'room', 'rooms') + '</span>' +
               '<span class="hs free">' + (hh.rooms.length - occ) + ' free' + (F.night ? ' on ' + fmtDay(F.night) : '') + '</span>' +
@@ -1429,8 +1431,10 @@
       if (idx < 0) dst.rooms.push(room); else dst.rooms.splice(after ? idx + 1 : idx, 0, room);
     });
   }
-  // hotels move by the handle next to the hotel name. Pressing it folds every hotel down to its name line,
+  // Hotels move by the handle next to the hotel name. Pressing it folds every hotel down to its name line,
   // keeping the pressed handle under the pointer, so the whole list is short enough to drag through.
+  // This uses plain pointer events, not the browser's drag and drop, which gives up when the page
+  // changes shape under the pointer.
   var dragHotel = null, hotelMark = null, foldHid = null;
   // keep the pressed hotel at the same spot on screen when folding and unfolding
   function foldHotels(on, grip){
@@ -1449,36 +1453,62 @@
     if (hotelMark) hotelMark.classList.remove('drop-above', 'drop-below');
     hotelMark = el; if (el) el.classList.add(cls);
   }
-  function hotelTarget(e){
-    var t = elOf(e), hotel = t && t.closest('#hotels .hotel[data-h]');
-    if (!hotel || hotel.getAttribute('data-h') === dragHotel) return null;
-    var b = hotel.getBoundingClientRect();
-    return { el: hotel, ref: hotel.getAttribute('data-h'), after: e.clientY > b.top + b.height / 2 };
+  // the slot the pointer is over: before the first other hotel whose middle is below the pointer, else last
+  function hotelTarget(y){
+    var others = [].slice.call(document.querySelectorAll('#hotels .hotel[data-h]')).filter(function(h){ return h.getAttribute('data-h') !== dragHotel; });
+    if (!others.length) return null;
+    for (var i = 0; i < others.length; i++){
+      var b = others[i].getBoundingClientRect();
+      if (y < b.top + b.height / 2) return { el: others[i], ref: others[i].getAttribute('data-h'), after: false };
+    }
+    var last = others[others.length - 1];
+    return { el: last, ref: last.getAttribute('data-h'), after: true };
+  }
+  function endHotelDrag(e){
+    if (dragHotel === null) return;
+    var ht = e ? hotelTarget(e.clientY) : null, hid = dragHotel;
+    dragHotel = null; markHotel(null);
+    document.body.classList.remove('hgrabbing');
+    var me = document.querySelector('#hotels .hotel[data-h="' + hid + '"]');
+    if (me) me.classList.remove('hmoving');
+    if (ht) moveHotel(hid, ht.ref, ht.after);
+    foldHotels(false);
   }
   function moveHotel(hid, ref, after){
     var cs = S.cities[city], h = findHotel(city, hid);
     if (!h || hid === ref) return;
-    commit(function(){
-      cs.hotels = cs.hotels.filter(function(x){ return x.id !== hid; });
-      var idx = -1;
-      cs.hotels.forEach(function(x, i){ if (x.id === ref) idx = i; });
-      cs.hotels.splice(idx < 0 ? cs.hotels.length : (after ? idx + 1 : idx), 0, h);
-    });
+    var rest = cs.hotels.filter(function(x){ return x.id !== hid; }), idx = -1;
+    rest.forEach(function(x, i){ if (x.id === ref) idx = i; });
+    rest.splice(idx < 0 ? rest.length : (after ? idx + 1 : idx), 0, h);
+    if (rest.every(function(x, i){ return x === cs.hotels[i]; })) return;   // same order: nothing to save
+    commit(function(){ cs.hotels = rest; });
   }
-  document.addEventListener('mousedown', function(e){
+  document.addEventListener('pointerdown', function(e){
     var t = elOf(e), hg = t && t.closest('[data-hgrip]');
-    if (hg && e.button === 0) foldHotels(true, hg);
+    if (!hg || e.button !== 0) return;
+    e.preventDefault();   // no text selection, no native drag
+    dragHotel = hg.getAttribute('data-hgrip');
+    foldHotels(true, hg);
+    document.body.classList.add('hgrabbing');
+    var me = hg.closest('.hotel');
+    if (me) me.classList.add('hmoving');
   });
-  document.addEventListener('mouseup', function(){ if (dragHotel === null) foldHotels(false); });
+  document.addEventListener('pointermove', function(e){
+    if (dragHotel === null) return;
+    e.preventDefault();
+    var ht = hotelTarget(e.clientY);
+    // only show a line where the order would actually change
+    var moves = ht && !(function(){
+      var ids = S.cities[city].hotels.map(function(h){ return h.id; }), from = ids.indexOf(dragHotel);
+      var rest = ids.filter(function(x){ return x !== dragHotel; }), at = rest.indexOf(ht.ref) + (ht.after ? 1 : 0);
+      return at === from;
+    })();
+    markHotel(moves ? ht.el : null, ht && ht.after ? 'drop-below' : 'drop-above');
+  });
+  document.addEventListener('pointerup', function(e){ endHotelDrag(e); });
+  document.addEventListener('pointercancel', function(){ endHotelDrag(null); });
   document.addEventListener('dragstart', function(e){
-    var t = elOf(e), hg = t && t.closest('[data-hgrip]');
-    if (hg){
-      dragHotel = hg.getAttribute('data-hgrip');
-      foldHotels(true, hg);
-      e.dataTransfer.effectAllowed = 'move';
-      try { e.dataTransfer.setData('text/plain', 'hotel'); e.dataTransfer.setDragImage(hg.closest('.hotel'), 24, 18); } catch(_){}
-      return;
-    }
+    var t = elOf(e);
     var gp = t && t.closest('[data-grip]');
     if (gp){
       dragRoom = gp.getAttribute('data-grip');
@@ -1493,12 +1523,6 @@
     try { e.dataTransfer.setData('text/plain', String(dragId)); } catch(_){}
   });
   document.addEventListener('dragover', function(e){
-    if (dragHotel !== null){
-      var ht = hotelTarget(e);
-      markHotel(ht && ht.el, ht ? (ht.after ? 'drop-below' : 'drop-above') : '');
-      if (ht){ e.preventDefault(); e.dataTransfer.dropEffect = 'move'; }
-      return;
-    }
     if (dragRoom !== null){
       var rt = roomTarget(e);
       markRoom(rt && rt.el, rt && rt.el ? (rt.el.classList.contains('hotel') ? 'drop-into' : (rt.after ? 'drop-after' : 'drop-before')) : '');
@@ -1511,13 +1535,6 @@
     if (z){ e.preventDefault(); e.dataTransfer.dropEffect = 'move'; }
   });
   document.addEventListener('drop', function(e){
-    if (dragHotel !== null){
-      var ht = hotelTarget(e), hid = dragHotel;
-      dragHotel = null; markHotel(null);
-      if (ht){ e.preventDefault(); moveHotel(hid, ht.ref, ht.after); }
-      foldHotels(false);
-      return;
-    }
     if (dragRoom !== null){
       var rt = roomTarget(e), rid = dragRoom;
       dragRoom = null; markRoom(null);
@@ -1534,7 +1551,7 @@
     sel = null;
     moveTo(id, z.getAttribute('data-zone'));
   });
-  document.addEventListener('dragend', function(){ dragId = null; dragRoom = null; dragHotel = null; setHot(null); markRoom(null); markHotel(null); foldHotels(false); });
+  document.addEventListener('dragend', function(){ dragId = null; dragRoom = null; setHot(null); markRoom(null); });
 
   // Dates apply as soon as they are a real date in range, without redrawing the box being typed in.
   function dateChanged(t){
