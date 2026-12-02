@@ -222,6 +222,22 @@
   .lists th,.lists td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--gold-soft);vertical-align:top}
   .lists th{font-family:'Marcellus',serif;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-deep)}
   .tablescroll{overflow-x:auto}
+
+  /* city stats: rooms (striped booked, dotted maybe, solid free) and extra beds, each split by hotel */
+  .cstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-bottom:18px}
+  .cst{background:var(--surface);border:1px solid var(--gold-soft);border-radius:16px;padding:14px 18px;display:flex;gap:18px;align-items:center;box-shadow:0 22px 50px -42px rgba(74,27,34,.6)}
+  .cst svg.donut{flex:0 0 auto}
+  .cst svg.donut path{cursor:pointer;transition:opacity .15s}
+  .cst .n{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:36px;line-height:1;color:var(--accent-ink)}
+  .cst .h{font-weight:600;font-size:14px;margin-top:4px;color:var(--ink)}
+  .cst .l{font-size:12.5px;color:var(--ink-soft);margin-top:1px;min-height:18px}
+  .cst ul{list-style:none;margin:8px 0 0;padding:0;font-size:12.5px;width:max-content;max-width:100%}
+  .cst li{display:flex;align-items:center;gap:7px;padding:2px 6px;margin:0 -6px;border-radius:7px;cursor:pointer}
+  .cst li.on{background:var(--halo)}
+  .cst li i{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+  .cst li b{margin-left:auto;padding-left:14px;font-weight:600}
+  .cst .key{display:flex;gap:12px;font-size:11.5px;color:var(--ink-soft);margin-top:8px}
+  .cst .key span{display:inline-flex;align-items:center;gap:5px}
   .bk{border-top:1px solid var(--gold-soft);padding:8px 0;font-size:14px}
   .bk b{font-weight:700}
   .rtype{max-width:100%;font:12.5px 'Mukta',sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--gold-soft);border-radius:8px;padding:3px 6px}
@@ -319,6 +335,7 @@
         </div>
       </div>
 
+      <div class="cstats" id="cityStats"></div>
 
       <div class="toolbar">
         <input class="search" id="q" placeholder="Search name or phone…">
@@ -880,7 +897,7 @@
 
   function render(){
     computeFlags();
-    renderTabs(); renderStay(); renderFilterOptions(); renderBoard(); renderSel(); renderNotices(); paintSave();
+    renderTabs(); renderStay(); renderCityStats(); renderFilterOptions(); renderBoard(); renderSel(); renderNotices(); paintSave();
     $('undoBtn').disabled = !undo.length;
   }
   function renderBoard(){ renderPools(); renderHotels(); }
@@ -1124,6 +1141,95 @@
       return '<div class="filter' + (c.key === listsCity ? ' active' : '') + '" data-act="lists-tab" data-id="' + c.key + '" role="tab" tabindex="0">' + c.label + '</div>';
     }).join('');
     $('listsBody').innerHTML = listsHtml();
+  }
+
+  // ---------- city stats ----------
+  // Each hotel keeps one color; in the rooms chart the texture says the state: stripes = Booked (locked,
+  // like the locked room cards), dots = Maybe (has guests, not locked), solid = Free (nobody in it).
+  var HOTEL_COLORS = ['#9B3B47', '#B08D4A', '#58895F', '#5B7DA3', '#8A5A8C', '#3F8C88', '#C0703A', '#6E7A3A'];
+  var statHold = null;   // which card and hotel the pointer is on, so a redraw keeps the highlight
+  function cityStats(){
+    var cs = S.cities[city];
+    return cs.hotels.map(function(h, i){
+      var st = [0, 0, 0], extra = 0;
+      h.rooms.forEach(function(r){
+        extra += r.extra;
+        if (r.locked) st[0]++;
+        else if (cs.pieces.some(function(p){ return p.r === r.id; })) st[1]++;
+        else st[2]++;
+      });
+      return { id:h.id, name:h.name, color:HOTEL_COLORS[i % HOTEL_COLORS.length], st:st, rooms:h.rooms.length, extra:extra };
+    });
+  }
+  function statCounts(st){ return st[0] + ' Booked, ' + st[1] + ' Maybe, ' + st[2] + ' Free'; }
+  function arcPath(a, b, R, r){
+    if (b - a >= Math.PI * 2 - 1e-6){   // a full ring: two half arcs, since one arc cannot close on itself
+      return 'M' + (55 - R) + ' 55a' + R + ' ' + R + ' 0 1 0 ' + (2 * R) + ' 0a' + R + ' ' + R + ' 0 1 0 ' + (-2 * R) + ' 0Z' +
+             'M' + (55 - r) + ' 55a' + r + ' ' + r + ' 0 1 1 ' + (2 * r) + ' 0a' + r + ' ' + r + ' 0 1 1 ' + (-2 * r) + ' 0Z';
+    }
+    var p = function(rad, ang){ return (55 + rad * Math.cos(ang)).toFixed(2) + ' ' + (55 + rad * Math.sin(ang)).toFixed(2); };
+    var L = (b - a) > Math.PI ? 1 : 0;
+    return 'M' + p(R, a) + ' A' + R + ' ' + R + ' 0 ' + L + ' 1 ' + p(R, b) + ' L' + p(r, b) + ' A' + r + ' ' + r + ' 0 ' + L + ' 0 ' + p(r, a) + ' Z';
+  }
+  function donut(slices, defs){
+    var tot = slices.reduce(function(n, x){ return n + x.v; }, 0), a = -Math.PI / 2, h = '';
+    if (!tot) h = '<path d="' + arcPath(0, Math.PI * 2, 50, 30) + '" fill="var(--gold-soft)" fill-rule="evenodd"></path>';
+    slices.forEach(function(x){
+      if (!x.v) return;
+      var b = a + x.v / tot * Math.PI * 2;
+      h += '<path data-sh="' + x.hid + '" fill="' + x.fill + '" fill-rule="evenodd" stroke="var(--surface)" stroke-width="1.2" d="' + arcPath(a, b, 50, 30) + '"></path>';
+      a = b;
+    });
+    return '<svg class="donut" width="112" height="112" viewBox="0 0 110 110" aria-hidden="true">' + (defs ? '<defs>' + defs + '</defs>' : '') + h + '</svg>';
+  }
+  function renderCityStats(){
+    var hs = cityStats(), sum = [0, 0, 0], rooms = 0, extra = 0;
+    hs.forEach(function(x){ sum[0] += x.st[0]; sum[1] += x.st[1]; sum[2] += x.st[2]; rooms += x.rooms; extra += x.extra; });
+    var defs = hs.map(function(x, i){
+      return '<pattern id="pS' + i + '" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="' + x.color + '" fill-opacity=".2"/><rect width="3" height="6" fill="' + x.color + '"/></pattern>' +
+             '<pattern id="pD' + i + '" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="' + x.color + '" fill-opacity=".2"/><circle cx="3" cy="3" r="1.6" fill="' + x.color + '"/></pattern>';
+    }).join('');
+    var roomSlices = [];
+    hs.forEach(function(x, i){
+      roomSlices.push({ hid:x.id, v:x.st[0], fill:'url(#pS' + i + ')' }, { hid:x.id, v:x.st[1], fill:'url(#pD' + i + ')' }, { hid:x.id, v:x.st[2], fill:x.color });
+    });
+    var legend = function(val){
+      return '<ul>' + hs.map(function(x){ return '<li data-sh="' + x.id + '"><i style="background:' + x.color + '"></i>' + esc(x.name) + '<b>' + val(x) + '</b></li>'; }).join('') + '</ul>';
+    };
+    var sw = function(fill){ return '<svg width="12" height="12" aria-hidden="true"><rect width="12" height="12" rx="2" fill="' + fill + '"/></svg>'; };
+    var c0 = hs.length ? hs[0].color : 'var(--gold)';
+    $('cityStats').innerHTML = hs.length ? (
+      '<div class="cst" data-card="rooms">' + donut(roomSlices, defs) +
+        '<div style="flex:1;min-width:0"><div class="n">' + rooms + '</div><div class="h">' + (rooms === 1 ? 'room' : 'rooms') + '</div><div class="l">' + statCounts(sum) + '</div>' +
+        legend(function(x){ return x.rooms; }) +
+        '<div class="key"><span>' + sw(hs.length ? 'url(#pS0)' : c0) + 'Booked</span><span>' + sw(hs.length ? 'url(#pD0)' : c0) + 'Maybe</span><span>' + sw(c0) + 'Free</span></div></div></div>' +
+      '<div class="cst" data-card="extra">' + donut(hs.map(function(x){ return { hid:x.id, v:x.extra, fill:x.color }; })) +
+        '<div style="flex:1;min-width:0"><div class="n">' + extra + '</div><div class="h">' + (extra === 1 ? 'extra bed' : 'extra beds') + '</div><div class="l"></div>' +
+        legend(function(x){ return x.extra; }) + '</div></div>'
+    ) : '';
+    if (statHold) statHover(statHold.card, statHold.hid);
+  }
+  // pointing at a slice or a hotel name lights that hotel up and shows its own numbers
+  function statHover(cardKey, hid){
+    var card = document.querySelector('#cityStats [data-card="' + cardKey + '"]');
+    if (!card) return;
+    var x = hid && cityStats().filter(function(h){ return h.id === hid; })[0];
+    card.querySelectorAll('[data-sh]').forEach(function(el){
+      var me = el.getAttribute('data-sh') === hid;
+      if (el.tagName === 'LI') el.classList.toggle('on', !!x && me); else el.style.opacity = (!x || me) ? 1 : .2;
+    });
+    if (!x){ statHold = null; return renderStatText(card, cardKey); }
+    statHold = { card:cardKey, hid:hid };
+    card.querySelector('.n').textContent = cardKey === 'rooms' ? x.rooms : x.extra;
+    card.querySelector('.h').textContent = x.name;
+    card.querySelector('.l').textContent = cardKey === 'rooms' ? statCounts(x.st) : (x.extra === 1 ? 'extra bed' : 'extra beds');
+  }
+  function renderStatText(card, cardKey){
+    var hs = cityStats(), sum = [0, 0, 0], rooms = 0, extra = 0;
+    hs.forEach(function(x){ sum[0] += x.st[0]; sum[1] += x.st[1]; sum[2] += x.st[2]; rooms += x.rooms; extra += x.extra; });
+    card.querySelector('.n').textContent = cardKey === 'rooms' ? rooms : extra;
+    card.querySelector('.h').textContent = cardKey === 'rooms' ? (rooms === 1 ? 'room' : 'rooms') : (extra === 1 ? 'extra bed' : 'extra beds');
+    card.querySelector('.l').textContent = cardKey === 'rooms' ? statCounts(sum) : '';
   }
 
   // ---------- what to book with each hotel ----------
@@ -1378,9 +1484,21 @@
   }
   function setCity(ck){ if (ck === city) return; city = ck; sel = null; render(); }
 
+  // city stats: hover lights a hotel up, click jumps down to it
+  $('cityStats').addEventListener('mouseover', function(e){
+    var t = elOf(e), c = t && t.closest('[data-card]'), sh = t && t.closest('[data-sh]');
+    if (c) statHover(c.getAttribute('data-card'), sh ? sh.getAttribute('data-sh') : null);
+  });
+  $('cityStats').addEventListener('mouseleave', function(){ if (statHold) statHover(statHold.card, null); });
   document.addEventListener('click', function(e){
     var t = elOf(e);
     if (!t || !S) return;
+    var shc = t.closest('#cityStats [data-sh]');
+    if (shc){
+      var target = document.querySelector('#hotels .hotel[data-h="' + shc.getAttribute('data-sh') + '"]');
+      if (target) target.scrollIntoView({ behavior:'smooth', block:'start' });
+      return;
+    }
     var ab = t.closest('[data-ask]');
     if (ab){
       var b = askBtns[Number(ab.getAttribute('data-ask'))];
