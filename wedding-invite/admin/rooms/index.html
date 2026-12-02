@@ -228,15 +228,16 @@
   .cst{background:var(--surface);border:1px solid var(--gold-soft);border-radius:16px;padding:14px 18px;display:flex;gap:18px;align-items:center;box-shadow:0 22px 50px -42px rgba(74,27,34,.6)}
   .cst svg.donut{flex:0 0 auto}
   .cst svg.donut path{cursor:pointer;transition:opacity .15s}
-  .cst .n{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:36px;line-height:1;color:var(--accent-ink)}
-  .cst .h{font-weight:600;font-size:14px;margin-top:4px;color:var(--ink)}
-  .cst .l{font-size:12.5px;color:var(--ink-soft);margin-top:1px;min-height:18px}
-  .cst ul{list-style:none;margin:8px 0 0;padding:0;font-size:12.5px;width:max-content;max-width:100%}
+  .cst .n{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:42px;line-height:1;color:var(--accent-ink)}
+  .cst .h{font-weight:600;font-size:16px;margin-top:4px;color:var(--ink)}
+  .cst .l{font-size:14.5px;color:var(--ink-soft);margin-top:2px;min-height:20px}
+  .cst ul{list-style:none;margin:10px 0 0;padding:0;font-size:14.5px;display:grid;grid-template-columns:repeat(2,max-content);column-gap:28px;row-gap:2px}
+  @media(max-width:640px){ .cst ul{grid-template-columns:max-content} }
   .cst li{display:flex;align-items:center;gap:7px;padding:2px 6px;margin:0 -6px;border-radius:7px;cursor:pointer}
   .cst li.on{background:var(--halo)}
-  .cst li i{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+  .cst li i{width:11px;height:11px;border-radius:50%;flex:0 0 auto}
   .cst li b{margin-left:auto;padding-left:14px;font-weight:600}
-  .cst .key{display:flex;gap:12px;font-size:11.5px;color:var(--ink-soft);margin-top:8px}
+  .cst .key{display:flex;gap:14px;font-size:13px;color:var(--ink-soft);margin-top:8px}
   .cst .key span{display:inline-flex;align-items:center;gap:5px}
   .bk{border-top:1px solid var(--gold-soft);padding:8px 0;font-size:14px}
   .bk b{font-weight:700}
@@ -1180,7 +1181,7 @@
       h += '<path data-sh="' + x.hid + '" fill="' + x.fill + '" fill-rule="evenodd" stroke="var(--surface)" stroke-width="1.2" d="' + arcPath(a, b, 50, 30) + '"></path>';
       a = b;
     });
-    return '<svg class="donut" width="112" height="112" viewBox="0 0 110 110" aria-hidden="true">' + (defs ? '<defs>' + defs + '</defs>' : '') + h + '</svg>';
+    return '<svg class="donut" width="128" height="128" viewBox="0 0 110 110" aria-hidden="true">' + (defs ? '<defs>' + defs + '</defs>' : '') + h + '</svg>';
   }
   function renderCityStats(){
     var hs = cityStats(), sum = [0, 0, 0], rooms = 0, extra = 0;
