@@ -85,6 +85,7 @@
   .search:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--halo)}
   .filter{cursor:pointer;padding:9px 14px;border-radius:999px;border:1px solid var(--gold-soft);font-size:13px;background:var(--surface);user-select:none;white-space:nowrap}
   .filter b{font-weight:700}
+  .filter.total{cursor:default;border-style:dashed}
   .filter .cnt{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--halo);font-size:11.5px;color:var(--gold-deep);font-weight:700}
   .filter.active{background:var(--maroon);color:var(--btn-text);border-color:transparent}
   .filter.active .cnt{background:rgba(255,253,246,.22);color:var(--btn-text)}
@@ -302,6 +303,7 @@
         <div class="filter" data-f="yes">Attending<span class="cnt" id="cYes">0</span></div>
         <div class="filter" data-f="no">Declined<span class="cnt" id="cNo">0</span></div>
         <div class="filter" data-f="pending">Pending<span class="cnt" id="cPending">0</span></div>
+        <div class="filter total" id="totalGuests" title="People in the rows listed below: guests coming for Attending, party size for the rest">Total guests<span class="cnt" id="cGuests">0</span></div>
         <div class="filter" id="moreBtn">☰ Filters</div>
       </div>
       <div class="toolbar advanced" id="advToolbar">
@@ -337,13 +339,6 @@
           <option value="Groom's side">Groom's side</option>
           <option value="Bride's side">Bride's side</option>
         </select>
-        <select class="search" id="fMeal" style="flex:0 1 auto;min-width:155px">
-          <option value="">Meal: any</option>
-          <option value="veg">Vegetarian</option>
-          <option value="nonveg">Non-vegetarian</option>
-        </select>
-        <input class="search" id="fMin" type="number" min="0" placeholder="Min guests" style="flex:0 1 auto;width:130px">
-        <input class="search" id="fMax" type="number" min="0" placeholder="Max guests" style="flex:0 1 auto;width:130px">
         <div class="filter" id="clearF">✕ Clear</div>
       </div>
 
@@ -768,8 +763,7 @@
   function eventsForVal(v){ return CITY_EVENTS[v] || (v ? [v] : []); }
   // search + advanced filters, i.e. everything except the All / Attending / Declined / Pending chips
   function baseRows(){
-    var at=$('fAttending').value, iv=$('fInvited').value, sd=$('fSide').value,
-        ml=$('fMeal').value, mn=$('fMin').value, mx=$('fMax').value;
+    var at=$('fAttending').value, iv=$('fInvited').value, sd=$('fSide').value;
     return data.filter(function(g){
       var s=statusOf(g);
       if (search){
@@ -788,10 +782,6 @@
       }
       // Side
       if (sd){ if (String(g.side||'') !== sd) return false; }
-      if (ml){ var m=String(g.meal||'').toLowerCase(); var mk = m.indexOf('non')>=0 ? 'nonveg' : (m.indexOf('veg')>=0 ? 'veg' : ''); if (mk!==ml) return false; }
-      var gc=Number(g.guests)||0;
-      if (mn!=='' && gc<Number(mn)) return false;
-      if (mx!=='' && gc>Number(mx)) return false;
       return true;
     });
   }
@@ -961,6 +951,10 @@
     base.forEach(function(g){ cnt[statusOf(g)]++; });
     $('cAll').textContent = base.length; $('cYes').textContent = cnt.yes; $('cNo').textContent = cnt.no; $('cPending').textContent = cnt.pending;
     var rows = filteredData(); lastRows = rows;
+    // people in the listed rows: how many are coming for a yes, the invited party size otherwise
+    $('cGuests').textContent = rows.reduce(function(n, g){
+      return n + (statusOf(g) === 'yes' ? (Number(g.guests) || 1) : (Number(g.partySize) || 1));
+    }, 0);
     // desktop table
     $('rows').innerHTML = rows.map(function(g, i){
       var s=statusOf(g);
@@ -1055,12 +1049,11 @@
       f.classList.add('active'); filter=f.getAttribute('data-f'); renderTable();
     };
   });
-  ['fAttending','fInvited','fSide','fMeal'].forEach(function(id){ $(id).addEventListener('change', renderTable); });
-  ['fMin','fMax'].forEach(function(id){ $(id).addEventListener('input', renderTable); });
+  ['fAttending','fInvited','fSide'].forEach(function(id){ $(id).addEventListener('change', renderTable); });
   $('clearF').onclick = function(){
     $('search').value=''; search=''; filter='all';
     Array.prototype.forEach.call(document.querySelectorAll('.filter[data-f]'), function(x){ x.classList.toggle('active', x.getAttribute('data-f')==='all'); });
-    $('fAttending').value=''; $('fInvited').value=''; $('fSide').value=''; $('fMeal').value=''; $('fMin').value=''; $('fMax').value='';
+    $('fAttending').value=''; $('fInvited').value=''; $('fSide').value='';
     renderTable();
   };
   $('moreBtn').onclick = function(){
