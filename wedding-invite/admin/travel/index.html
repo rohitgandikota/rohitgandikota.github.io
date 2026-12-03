@@ -90,6 +90,7 @@
   /* by time: people still needing a ride on the left, pickup cards on the right */
   .board{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;align-items:start}
   .pool{position:sticky;top:12px;background:var(--surface);border:1px solid var(--gold-soft);border-radius:16px;padding:14px;max-height:calc(100vh - 24px);overflow-y:auto;box-shadow:0 22px 50px -42px rgba(74,27,34,.6)}
+  #fSide{width:100%;margin-bottom:12px;padding:8px 11px;border-radius:10px;border:1px solid var(--gold-soft);background:var(--bg);font:14px 'Mukta',sans-serif;color:var(--ink);height:40px}
   .pool-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;font-family:'Marcellus',serif;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-deep);font-weight:700}
   .pool-h span{font-family:'Mukta',sans-serif;letter-spacing:0;text-transform:none;font-weight:400;font-size:12.5px;color:var(--ink-soft)}
   .day-h{font-family:'Marcellus',serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-deep);margin:12px 0 6px;font-weight:700}
@@ -105,6 +106,10 @@
   .chip .nm{font-weight:600;overflow-wrap:anywhere}
   .chip .ct{font-weight:400;color:var(--ink-soft)}
   .chip .dt{font-size:12px;color:var(--ink-soft)}
+  .selfdock{display:none;position:sticky;top:-14px;z-index:5;margin:-14px -14px 12px;padding:16px 12px;text-align:center;font-size:14px;font-weight:600;
+    color:var(--gold-deep);background:var(--surface);border:2px dashed var(--gold);border-radius:16px 16px 12px 12px;box-shadow:0 10px 20px -14px rgba(0,0,0,.5)}
+  .pool.picking .selfdock{display:block}
+  .selfdock.hot{background:var(--halo)}
   .selfz{border:1.5px dashed var(--gold-soft);border-radius:12px;padding:6px;min-height:44px}
 
   .run{background:var(--surface);border:1px solid var(--gold-soft);border-radius:16px;padding:12px 14px;margin-bottom:12px;box-shadow:0 22px 50px -44px rgba(74,27,34,.6)}
@@ -187,6 +192,7 @@
   @media(max-width:900px){
     .board{grid-template-columns:minmax(0,1fr)}
     .pool{position:static;max-height:none}
+    .selfdock{top:0}
     .tl{grid-template-columns:minmax(0,1fr)}
     .tl .lab{margin-top:8px}
     .tl .axis-pad{display:none}
@@ -286,7 +292,7 @@
   var raw = null;        // the whole saved plan (room plan and travel). Only raw.travel is ever changed here.
   var T = null;          // the travel plan, see parseTravel()
   var rev = 0, canSave = false, baseTravel = 'null';
-  var city = CITIES[0].key, view = 'time', dday = '', sel = null, selRun = null, open = {};
+  var city = CITIES[0].key, view = 'time', dday = '', sel = null, selRun = null, open = {}, side = '';
   var saveTimer = null, saving = false, dirty = false, conflict = null, saveErr = '', savedAt = null, reloadAfterSave = false;
   var toastTimer = null, ovMode = null;
 
@@ -641,11 +647,16 @@
     return h + '</div>';
   }
   function renderTime(){
-    var wait = waiting(city), selfs = selfList().filter(function(k){ return G[k]; });
-    var h = '<div class="board"><div class="pool zone" data-zone="">';
-    h += '<div class="pool-h">Needs a ride <span>' + plural(wait.length, 'family', 'families') + '</span></div>';
-    h += wait.map(famChip).join('') || '<div class="empty">Everyone has their rides.</div>';
-    h += '<div class="pool-h" style="margin-top:18px">Vehicle not required <span>' + plural(selfs.length, 'family', 'families') + '</span></div>';
+    var bySide = function(k){ return !side || G[k].side === side; };
+    var allWait = waiting(city), wait = allWait.filter(bySide), selfs = selfList().filter(function(k){ return G[k] && bySide(k); });
+    var count = function(n, all){ return (side ? n + ' of ' + all : plural(n, 'family', 'families')); };
+    var h = '<div class="board"><div class="pool zone' + (sel && waiting(city).indexOf(sel) >= 0 ? ' picking' : '') + '" data-zone="">';
+    h += '<div class="zone selfdock" data-zone="__self">Drop here if they don\'t need a vehicle</div>';
+    h += '<select class="search" id="fSide" aria-label="Filter by side">' + [['', 'Side: any'], ['Bride & Groom', 'Bride & Groom'], ["Groom's side", "Groom's side"], ["Bride's side", "Bride's side"]]
+      .map(function(o){ return '<option value="' + esc(o[0]) + '"' + (o[0] === side ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>';
+    h += '<div class="pool-h">Needs a ride <span>' + count(wait.length, allWait.length) + '</span></div>';
+    h += wait.map(famChip).join('') || '<div class="empty">' + (allWait.length ? 'No one from this side needs a ride.' : 'Everyone has their rides.') + '</div>';
+    h += '<div class="pool-h" style="margin-top:18px">Vehicle not required <span>' + count(selfs.length, selfList().filter(function(k){ return G[k]; }).length) + '</span></div>';
     h += '<div class="zone selfz" data-zone="__self">' + (selfs.map(famChip).join('') ||
       '<div class="empty">' + (FINE ? 'Drag a family here if they have their own ride' : 'Tap a family, then tap here if they have their own ride') + '</div>') + '</div>';
     h += '</div><div>';
@@ -993,12 +1004,12 @@
       if (a === 'mine'){ adopt(conflict); conflict = null; dirty = true; render(); saveNow(); return; }
       return;
     }
-    if (!T || view !== 'time') return;
+    if (!T || view !== 'time' || e.target.closest('select,input')) return;
     // a family on a ride: open its details. a family on the left: pick it up, then click or tap a card (or drag with a mouse)
     var rc = e.target.closest('[data-rider]');
     if (rc){ sel = null; openRider(rc.getAttribute('data-rider')); return; }
     var fc = e.target.closest('[data-fam]');
-    if (fc){ var gk = fc.getAttribute('data-fam'); sel = sel === gk ? null : gk; render(); if (sel) toast(FINE ? 'Now click a ride card, or drag the family onto it' : 'Now tap a ride card'); return; }
+    if (fc){ var gk = fc.getAttribute('data-fam'); sel = sel === gk ? null : gk; render(); if (sel) toast(FINE ? 'Now click a ride card, or the box at the top if they do not need a vehicle' : 'Now tap a ride card, or the box at the top if they do not need a vehicle'); return; }
     var z = e.target.closest('.zone');
     if (z && sel){ var s = sel; sel = null; render(); dropFam(s, z.getAttribute('data-zone')); }
   });
@@ -1014,6 +1025,7 @@
       }
       return;
     }
+    if (e.target.id === 'fSide'){ side = e.target.value; sel = null; render(); return; }
     var sa = e.target.closest('select[data-stopadd]');
     if (sa){
       var ar = ride(sa.getAttribute('data-ride')), ast = ar && ar.stops[+sa.getAttribute('data-stopadd')], v = sa.value.split(':');
@@ -1052,6 +1064,8 @@
     if (li){ drag = { stop:+li.getAttribute('data-stop'), ride:li.getAttribute('data-ride') }; e.dataTransfer.setData('text/plain', 'x'); e.dataTransfer.effectAllowed = 'move'; return; }
     var c = e.target.closest && e.target.closest('[data-fam],[data-rider]'); if (!c) return;
     drag = c.hasAttribute('data-fam') ? { fam:c.getAttribute('data-fam') } : { rider:c.getAttribute('data-rider') };
+    // show the drop spot a moment later, so the page does not shift while the drag is starting
+    if (drag.fam && selfList().indexOf(drag.fam) < 0) setTimeout(function(){ var pl = document.querySelector('.pool'); if (pl && drag) pl.classList.add('picking'); }, 0);
     e.dataTransfer.setData('text/plain', 'x'); e.dataTransfer.effectAllowed = 'move';
   });
   document.addEventListener('dragover', function(e){
@@ -1078,7 +1092,7 @@
     var d = drag, zone = z.getAttribute('data-zone'); drag = null; sel = null;
     if (d.fam) dropFam(d.fam, zone); else dropRider(d.rider, zone);
   });
-  document.addEventListener('dragend', function(){ drag = null; Array.prototype.forEach.call(document.querySelectorAll('.zone.hot,li.hot'), function(x){ x.classList.remove('hot'); }); });
+  document.addEventListener('dragend', function(){ drag = null; var pl = document.querySelector('.pool'); if (pl) pl.classList.remove('picking'); Array.prototype.forEach.call(document.querySelectorAll('.zone.hot,li.hot'), function(x){ x.classList.remove('hot'); }); });
 
   // ---------- saving ----------
   // Travel lives inside the room plan in the Sheet, under "travel". This page changes only that part and sends
