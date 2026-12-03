@@ -85,8 +85,6 @@
   .seg{display:inline-flex;border:1px solid var(--gold-soft);border-radius:999px;overflow:hidden;background:var(--surface)}
   .seg button{border:none;background:transparent;color:var(--ink);font:14px 'Mukta',sans-serif;padding:9px 16px;cursor:pointer}
   .seg button.on{background:var(--maroon);color:var(--btn-text)}
-  .legseg{margin-bottom:14px}
-  .legseg .lc{display:inline-block;min-width:18px;padding:0 6px;margin-left:4px;border-radius:999px;font-size:11.5px;background:var(--gold-pale);color:var(--ink)}
   .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 
   /* by time: people still needing a ride on the left, pickup cards on the right */
@@ -107,24 +105,34 @@
   .chip .nm{font-weight:600;overflow-wrap:anywhere}
   .chip .ct{font-weight:400;color:var(--ink-soft)}
   .chip .dt{font-size:12px;color:var(--ink-soft)}
-  .chip .ed{border:none;background:transparent;color:var(--ink-soft);cursor:pointer;padding:0 2px;font-size:14px;line-height:1}
-  .chip .ed:hover{color:var(--ink)}
-  .late{color:var(--no);font-weight:600}
-  .early{color:var(--yes);font-weight:600}
-  .dir{display:inline-block;font-size:11px;font-weight:600;padding:0 7px;border-radius:999px;margin-right:4px}
-  .dir.in{background:var(--pick);color:var(--pick-ink)}
-  .dir.out{background:var(--drop);color:var(--drop-ink)}
-  .nochip{display:inline-block;font-size:12.5px;border:1px dashed var(--gold);border-radius:999px;padding:3px 10px;margin:0 6px 6px 0;cursor:pointer;background:transparent;color:var(--ink);font-family:inherit}
-  .nochip:hover{background:var(--halo)}
   .selfz{border:1.5px dashed var(--gold-soft);border-radius:12px;padding:6px;min-height:44px}
-  .leg{border-top:1px solid var(--gold-pale);margin-top:14px;padding-top:12px}
-  .leg-h{display:flex;align-items:center;gap:8px}
 
   .run{background:var(--surface);border:1px solid var(--gold-soft);border-radius:16px;padding:12px 14px;margin-bottom:12px;box-shadow:0 22px 50px -44px rgba(74,27,34,.6)}
   .run.over{border-color:var(--no)}
   .run-h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
   .run-h .pl{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:22px;color:var(--accent-ink)}
   .run-t{font-size:13.5px;color:var(--ink-soft)}
+  .run-tm{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:8px;font-size:13px;color:var(--ink-soft)}
+  .run-tm label{display:flex;align-items:center;gap:6px}
+  .run-tm input{padding:4px 8px;border-radius:9px;border:1px solid var(--gold-soft);background:var(--surface);font:14px 'Mukta',sans-serif;color:var(--ink);height:34px}
+  .stops{margin:6px 0 0;padding:0;list-style:none;counter-reset:st}
+  .stops li{display:flex;align-items:flex-start;gap:8px;padding:7px 8px;border:1px solid var(--gold-soft);border-radius:10px;margin-bottom:6px;background:var(--bg);counter-increment:st}
+  .stops li::before{content:counter(st);min-width:22px;height:22px;border-radius:50%;background:var(--halo);color:var(--gold-deep);font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
+  .stops li[draggable=true]{cursor:grab}
+  .stops li.hot{border-color:var(--gold);box-shadow:0 0 0 2px var(--halo)}
+  .stops .grip{color:var(--ink-soft)}
+  .stops .acts{font-size:13.5px;margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
+  .stops .ak{font-weight:600;color:var(--ink-soft);min-width:38px}
+  .stops .tag{display:inline-flex;align-items:center;gap:2px;background:var(--halo);border-radius:999px;padding:1px 4px 1px 9px}
+  .tx-x{border:none;background:transparent;color:var(--ink-soft);cursor:pointer;font-size:15px;line-height:1;padding:0 4px}
+  .tx-x:hover{color:var(--no)}
+  .stopadd{margin-top:6px;padding:4px 8px;border-radius:9px;border:1px solid var(--gold-soft);background:var(--surface);font:13.5px 'Mukta',sans-serif;color:var(--ink);height:32px;max-width:100%}
+  .pickbtn{display:block;width:100%;text-align:left;border:1px solid var(--gold-soft);border-radius:10px;background:var(--bg);color:var(--ink);font:14.5px 'Mukta',sans-serif;padding:8px 12px;margin-bottom:6px;cursor:pointer}
+  .pickbtn:hover{border-color:var(--gold);background:var(--halo)}
+  .pickbtn .muted{display:block;font-size:12.5px}
+  .stops .sx{flex:1;min-width:0;line-height:1.35}
+  .stops .x:disabled{opacity:.3;cursor:default}
+  .lastb{display:inline-block;font-size:11px;font-weight:600;padding:0 7px;border-radius:999px;background:var(--halo);color:var(--gold-deep)}
   .run-v{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
   .run-v select{padding:6px 9px;border-radius:9px;border:1px solid var(--gold-soft);background:var(--surface);font:14px 'Mukta',sans-serif;color:var(--ink);height:36px;max-width:100%}
   .seats{font-size:13px;color:var(--ink-soft)}
@@ -151,8 +159,6 @@
   .blk.clash{border-color:var(--no);border-style:dashed}
   .axis{position:relative;height:18px;font-size:11.5px;color:var(--ink-soft)}
   .axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
-  .dayplan{margin-top:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
-  .dayplan .run ol{margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.55}
 
   .ov{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(60,25,32,.45);backdrop-filter:blur(2px)}
   .modal{background:var(--surface);border:1px solid var(--gold-soft);border-radius:20px;padding:26px;width:100%;max-width:480px;box-shadow:0 40px 90px -40px rgba(74,27,34,.7);max-height:92vh;overflow-y:auto}
@@ -233,7 +239,7 @@
             <button data-act="view" data-v="time">By time</button>
             <button data-act="view" data-v="driver">By driver</button>
           </div>
-          <button class="btn" data-act="new-run" id="newRunBtn">New pickup</button>
+          <button class="btn" data-act="new-run">New ride</button>
         </div>
       </div>
       <div id="main"></div>
@@ -254,8 +260,8 @@
 
   // Same cities and events as the room planner: a family belongs to a city if they attend any event held there.
   var CITIES = [
-    { key:'patna', label:'Patna',        events:['sangeet','wedding','wreception'] },
-    { key:'pal',   label:'Palasamudram', events:['reception'] }
+    { key:'patna', label:'Patna',        events:['sangeet','wedding','wreception'], day:'2026-12-11' },
+    { key:'pal',   label:'Palasamudram', events:['reception'], day:'2026-12-17' }
   ];
   var EV_KEYS = ['sangeet','wedding','wreception','reception'];
   var EV_TOKENS = { sangeet:{'sangeet':1}, wedding:{'wedding':1},
@@ -266,14 +272,12 @@
     for (var i=0;i<toks.length;i++){ if (set[toks[i].trim().toLowerCase()]) return true; }
     return false;
   }
-  var MODES = { flight:'Flight', train:'Train', bus:'Bus' };
-  // Where people arrive and leave from, with the drive time from the venue in minutes. Editable under Places.
+  // Places offered when typing a pickup or drop-off location. Editable under Places; any other place can be typed.
   var PLACE_PRESETS = {
-    patna:[ ['Patna Airport','flight',30], ['Patna Junction','train',25], ['Rajendra Nagar Terminal','train',25], ['Danapur station','train',40], ['Mithapur Bus Stand','bus',25] ],
-    pal:  [ ['Bengaluru Airport','flight',150], ['Hindupur station','train',45], ['Penukonda station','train',45], ['Prasanthi Nilayam station','train',60] ]
+    patna:['Patna Airport','Patna Junction','Rajendra Nagar Terminal','Danapur station','Mithapur Bus Stand'],
+    pal:  ['Bengaluru Airport','Hindupur station','Penukonda station','Prasanthi Nilayam station']
   };
-  var DEF_EXIT  = { flight:30, train:10, bus:5 };     // minutes from landing or arriving until they are out at the car
-  var DEF_EARLY = { flight:120, train:45, bus:30 };   // minutes before departure they should be at the airport or station
+  var VENUE = 'Venue';   // the hotels are at the venue, so this covers both
 
   // ---------- state ----------
   var sessionKey = '';
@@ -281,7 +285,7 @@
   var raw = null;        // the whole saved plan (room plan and travel). Only raw.travel is ever changed here.
   var T = null;          // the travel plan, see parseTravel()
   var rev = 0, canSave = false, baseTravel = 'null';
-  var city = CITIES[0].key, view = 'time', leg = 'in', dday = '', selTrip = null, selRun = null, open = {};
+  var city = CITIES[0].key, view = 'time', dday = '', sel = null, selRun = null, open = {};
   var saveTimer = null, saving = false, dirty = false, conflict = null, saveErr = '', savedAt = null, reloadAfterSave = false;
   var toastTimer = null, ovMode = null;
 
@@ -312,7 +316,6 @@
     return (ref && isoOf(dn) !== ref) ? s + ' (' + fmtDay(isoOf(dn)) + ')' : s;
   }
   function clock24(hhmm){ return clock(mins(hhmm)); }
-  function dur(m){ m = Math.max(0, Math.round(m)); var h = Math.floor(m / 60), r = m % 60; return h ? (h + 'h' + (r ? ' ' + r + 'm' : '')) : r + ' min'; }
   function digits(p){ return String(p||'').replace(/[^0-9]/g, ''); }
   function waNum(p){ var d = digits(p); return d.length === 10 ? '91' + d : d; }
 
@@ -341,146 +344,265 @@
 
   // ---------- the travel plan ----------
   // vehicles: {id, city, type, plate, seats, driver, phone}, all but id and city optional
-  // trips:    one family's arrival or departure: {id, city, g (guest key or ''), name, n, dir 'in'|'out', mode,
-  //           no (flight or train number), other (the city they come from or go to), place, date, time, exp}
-  //           exp is the time they are now expected, when it differs from the timetable.
-  // runs:     one trip of one vehicle between the venue and a place: {id, city, veh, trips:[trip ids]}
+  // rides:    one trip of one vehicle: {id, city, veh, date, start, end, riders:[...], stops:[...]}
+  //           start is when the driver picks up, end is when the driver drops off.
+  // stops:    the places the driver goes, in order, made by hand: {id, place, pick:[rider ids], drop:[rider ids]}
+  // riders:   one family on a ride: {id, g (guest key or ''), name, n, from, to, no (flight, train or bus number), time, last}
+  //           last marks the family's last ride. Until a family has one, they stay in Needs a ride.
+  // self:     per city, the families who need no vehicle
+  // places:   per city, place names offered when typing a pickup or drop-off location
   function freshTravel(){
-    var t = { v:1, seq:0, vehicles:[], trips:[], runs:[], places:{}, exit:Object.assign({}, DEF_EXIT), early:Object.assign({}, DEF_EARLY) };
+    var t = { v:2, seq:0, vehicles:[], rides:[], self:{}, places:{} };
     CITIES.forEach(function(c){
-      t.places[c.key] = (PLACE_PRESETS[c.key] || []).map(function(p){ return { id:'p' + (++t.seq), name:p[0], kind:p[1], mins:p[2] }; });
+      t.self[c.key] = [];
+      t.places[c.key] = (PLACE_PRESETS[c.key] || []).map(function(n){ return { id:'p' + (++t.seq), name:n }; });
     });
     return t;
   }
   function str(v){ return v == null ? '' : String(v); }
+  function cityKey(v){ return CITIES.some(function(c){ return c.key === v; }) ? v : CITIES[0].key; }
+  function addMin(hhmm, m){ var x = ((mins(hhmm) + m) % 1440 + 1440) % 1440; return pad(Math.floor(x / 60), 2) + ':' + pad(x % 60, 2); }
+  function parseRider(x){
+    return { id:str(x.id), g:str(x.g), name:str(x.name) || 'Guest', n:Math.max(1, parseInt(x.n, 10) || 1), from:str(x.from), to:str(x.to),
+             no:str(x.no), time:validTime(x.time) ? x.time : '', last:!!x.last };
+  }
   function parseTravel(o){
     var t = freshTravel();
     if (!o || typeof o !== 'object') return t;
     t.seq = Math.max(t.seq, parseInt(o.seq, 10) || 0);
-    if (o.places && typeof o.places === 'object'){
-      CITIES.forEach(function(c){
-        if (Array.isArray(o.places[c.key])) t.places[c.key] = o.places[c.key].map(function(p){
-          return { id:str(p.id), name:str(p.name) || 'Place', kind:MODES[p.kind] ? p.kind : 'flight', mins:Math.max(0, parseInt(p.mins, 10) || 0) };
-        });
-      });
-    }
-    ['exit','early'].forEach(function(k){
-      if (o[k] && typeof o[k] === 'object') Object.keys(MODES).forEach(function(m){
-        var v = parseInt(o[k][m], 10); if (v >= 0 && v < 600) t[k][m] = v;
-      });
+    if (o.places && typeof o.places === 'object') CITIES.forEach(function(c){
+      if (Array.isArray(o.places[c.key])) t.places[c.key] = o.places[c.key].map(function(p){ return { id:str(p.id), name:str(p.name) || 'Place' }; });
     });
+    if (o.self && typeof o.self === 'object') CITIES.forEach(function(c){ if (Array.isArray(o.self[c.key])) t.self[c.key] = o.self[c.key].map(str); });
     t.vehicles = (Array.isArray(o.vehicles) ? o.vehicles : []).map(function(v){
-      return { id:str(v.id), city:str(v.city) || CITIES[0].key, type:str(v.type), plate:str(v.plate), seats:Math.max(0, parseInt(v.seats, 10) || 0), driver:str(v.driver), phone:str(v.phone) };
+      return { id:str(v.id), city:cityKey(v.city), type:str(v.type), plate:str(v.plate), seats:Math.max(0, parseInt(v.seats, 10) || 0), driver:str(v.driver), phone:str(v.phone) };
     });
-    t.trips = (Array.isArray(o.trips) ? o.trips : []).filter(function(x){ return validDate(x.date) && validTime(x.time); }).map(function(x){
-      return { id:str(x.id), city:str(x.city) || CITIES[0].key, g:str(x.g), name:str(x.name) || 'Guest', n:Math.max(1, parseInt(x.n, 10) || 1),
-               dir:x.dir === 'out' ? 'out' : 'in', mode:MODES[x.mode] ? x.mode : 'flight', no:str(x.no), other:str(x.other),
-               place:str(x.place), date:x.date, time:x.time, exp:validTime(x.exp) ? x.exp : '' };
+    if (Array.isArray(o.rides)) t.rides = o.rides.filter(function(r){ return validDate(r.date); }).map(function(r){
+      return { id:str(r.id), city:cityKey(r.city), veh:str(r.veh), date:r.date, start:validTime(r.start) ? r.start : '10:00',
+               end:validTime(r.end) ? r.end : '11:00', riders:(Array.isArray(r.riders) ? r.riders : []).map(parseRider),
+               stops:(Array.isArray(r.stops) ? r.stops : []).filter(function(x){ return x && typeof x === 'object'; }).map(function(x){
+                 return { id:str(x.id), place:str(x.place) || 'Stop', pick:(Array.isArray(x.pick) ? x.pick : []).map(str), drop:(Array.isArray(x.drop) ? x.drop : []).map(str) };
+               }) };
     });
-    var tripIds = {}, used = {};
-    t.trips.forEach(function(x){ tripIds[x.id] = 1; });
-    t.runs = (Array.isArray(o.runs) ? o.runs : []).map(function(r){
-      var ids = (Array.isArray(r.trips) ? r.trips : []).map(str).filter(function(id){ if (!tripIds[id] || used[id]) return false; used[id] = 1; return true; });
-      return { id:str(r.id), city:str(r.city) || CITIES[0].key, veh:str(r.veh), trips:ids };
-    });
+    else if (Array.isArray(o.runs)) t.rides = fromV1(o);
     return t;
   }
+  // The first version kept an arrival and a departure per family and grouped them into runs.
+  // Runs become rides. Travel details that were never put on a card are dropped.
+  function fromV1(o){
+    var trips = {};
+    (Array.isArray(o.trips) ? o.trips : []).forEach(function(x){ if (validDate(x.date) && validTime(x.time)) trips[str(x.id)] = x; });
+    var pn = function(ck, pid){
+      var ps = (o.places && o.places[ck]) || [];
+      for (var i=0;i<ps.length;i++){ if (str(ps[i].id) === str(pid)) return str(ps[i].name); }
+      return '';
+    };
+    var out = [];
+    o.runs.forEach(function(r){
+      var ts = (Array.isArray(r.trips) ? r.trips : []).map(function(id){ return trips[str(id)]; }).filter(Boolean);
+      if (!ts.length) return;
+      var ck = cityKey(r.city);
+      var riders = ts.map(function(x){
+        var inb = x.dir !== 'out', place = pn(ck, x.place);
+        return parseRider({ id:x.id, g:x.g, name:x.name, n:x.n, from:inb ? place : VENUE, to:inb ? VENUE : place, no:x.no,
+                            time:validTime(x.exp) ? x.exp : x.time, last:!inb });
+      });
+      var first = riders.map(function(x){ return x.time; }).sort()[0];
+      out.push({ id:str(r.id), city:ck, veh:str(r.veh), date:ts[0].date, start:first, end:addMin(first, 60), riders:riders, stops:[] });
+    });
+    return out;
+  }
   function nid(p){ return p + (++T.seq); }
-  function trip(id){ for (var i=0;i<T.trips.length;i++){ if (T.trips[i].id === id) return T.trips[i]; } return null; }
   function veh(id){ for (var i=0;i<T.vehicles.length;i++){ if (T.vehicles[i].id === id) return T.vehicles[i]; } return null; }
-  function run(id){ for (var i=0;i<T.runs.length;i++){ if (T.runs[i].id === id) return T.runs[i]; } return null; }
-  function runOf(tid){ for (var i=0;i<T.runs.length;i++){ if (T.runs[i].trips.indexOf(tid) >= 0) return T.runs[i]; } return null; }
+  function ride(id){ for (var i=0;i<T.rides.length;i++){ if (T.rides[i].id === id) return T.rides[i]; } return null; }
+  function riderOf(xid){
+    for (var i=0;i<T.rides.length;i++){
+      var rs = T.rides[i].riders;
+      for (var j=0;j<rs.length;j++){ if (rs[j].id === xid) return { r:T.rides[i], x:rs[j] }; }
+    }
+    return null;
+  }
   function places(ck){ return T.places[ck] || []; }
-  function place(ck, pid){ var ps = places(ck); for (var i=0;i<ps.length;i++){ if (ps[i].id === pid) return ps[i]; } return null; }
-  function placeName(ck, pid){ var p = place(ck, pid); return p ? p.name : 'Unknown place'; }
-  function drive(ck, pid){ var p = place(ck, pid); return p ? p.mins : 30; }
   function vname(v){
     if (!v) return 'No vehicle yet';
     var a = v.type || 'Vehicle';
     return v.driver ? a + ' · ' + v.driver : a;
   }
-  function eff(t){ return t.exp || t.time; }
+  function gname(x){ var g = x.g && G[x.g]; return g ? g.name : x.name; }
   function cityVehicles(){ return T.vehicles.filter(function(v){ return v.city === city; }); }
-  function cityRuns(){ return T.runs.filter(function(r){ return r.city === city; }); }
-
-  // Times for a run, all in absolute minutes.
-  // Pickup: the car reaches the place 10 minutes before the first arrival and waits until the last family is out.
-  // Drop: the car leaves the venue so the earliest departing family reaches the place in time.
-  function info(r){
-    var ts = r.trips.map(trip).filter(Boolean);
-    if (!ts.length) return null;
-    var a = ts[0], dr = drive(a.city, a.place), people = ts.reduce(function(s, t){ return s + t.n; }, 0);
-    if (a.dir === 'in'){
-      var first = Math.min.apply(null, ts.map(function(t){ return abs(t.date, eff(t)); }));
-      var last = Math.max.apply(null, ts.map(function(t){ return abs(t.date, eff(t)) + T.exit[t.mode]; }));
-      var reach = first - 10;
-      return { a:a, ts:ts, people:people, dr:dr, start:reach - dr, reach:reach, last:last, wait:last - reach, end:last + dr };
-    }
-    var lv = Math.min.apply(null, ts.map(function(t){ return abs(t.date, t.time) - T.early[t.mode]; })) - dr;
-    return { a:a, ts:ts, people:people, dr:dr, start:lv, reach:lv + dr, end:lv + 2 * dr };
-  }
+  function byTime(a, b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.start < b.start ? -1 : a.start > b.start ? 1 : 0); }
+  function cityRides(){ return T.rides.filter(function(r){ return r.city === city; }).sort(byTime); }
+  function selfList(ck){ ck = ck || city; return T.self[ck] || (T.self[ck] = []); }
+  function people(r){ return r.riders.reduce(function(s, x){ return s + x.n; }, 0); }
+  function rideCount(gk){ var n = 0; T.rides.forEach(function(r){ if (r.city === city) r.riders.forEach(function(x){ if (x.g === gk) n++; }); }); return n; }
+  function done(gk, ck){ return T.rides.some(function(r){ return r.city === ck && r.riders.some(function(x){ return x.g === gk && x.last; }); }); }
+  function waiting(ck){ var s = selfList(ck); return cityGuests(ck).filter(function(k){ return s.indexOf(k) < 0 && !done(k, ck); }); }
+  // a ride's span in absolute minutes; a drop-off earlier than the pickup is taken as the next day
+  function span(r){ var s = abs(r.date, r.start), e = abs(r.date, r.end); if (e <= s) e += 1440; return { s:s, e:e }; }
   function clashOf(r){
-    var me = info(r);
-    if (!me || !r.veh) return null;
-    for (var i=0;i<T.runs.length;i++){
-      var o = T.runs[i];
+    if (!r.veh) return null;
+    var me = span(r);
+    for (var i=0;i<T.rides.length;i++){
+      var o = T.rides[i];
       if (o === r || o.veh !== r.veh) continue;
-      var oi = info(o);
-      if (oi && oi.start < me.end && me.start < oi.end) return o;
+      var os = span(o);
+      if (os.s < me.e && me.s < os.e) return o;
     }
     return null;
   }
-  function fits(t, r){
-    var i = info(r);
-    if (r.city !== t.city) return 'This pickup is in another city.';
-    if (!i) return '';
-    if (i.a.place !== t.place || i.a.date !== t.date || i.a.dir !== t.dir)
-      return 'This card is a ' + (i.a.dir === 'in' ? 'pickup at ' : 'drop at ') + placeName(i.a.city, i.a.place) + ' on ' + fmtDay(i.a.date) + '.';
-    return '';
-  }
   function busyText(vid){
-    var spans = T.runs.filter(function(r){ return r.veh === vid; }).map(info).filter(Boolean)
-      .sort(function(a, b){ return a.start - b.start; })
-      .map(function(i){ return fmtDay(i.a.date) + ' ' + clock(i.start) + ' to ' + clock(i.end); });
-    return spans.length ? 'Busy ' + spans.join('; ') : 'Free, no pickups yet';
+    var spans = T.rides.filter(function(r){ return r.veh === vid; }).sort(byTime)
+      .map(function(r){ return fmtDay(r.date) + ' ' + clock24(r.start) + ' to ' + clock24(r.end); });
+    return spans.length ? 'Busy ' + spans.join('; ') : 'Free, no rides yet';
   }
-  function delayText(t){
-    if (!t.exp || t.exp === t.time) return '';
-    var d = mins(t.exp) - mins(t.time);
-    if (d < -720) d += 1440; else if (d > 720) d -= 1440;
-    return d > 0 ? '<span class="late">late ' + dur(d) + '</span>' : '<span class="early">early ' + dur(-d) + '</span>';
+  function uniq(a){ return a.filter(function(x, i){ return a.indexOf(x) === i; }); }
+  // the card title: the stops in order, or else where the families go
+  function route(r){
+    if (!r.riders.length) return 'New ride';
+    var path = [];
+    r.stops.forEach(function(x){ if (!path.length || pkey(path[path.length - 1]) !== pkey(x.place)) path.push(x.place); });
+    if (path.length) return path.join(' to ');
+    var fr = uniq(r.riders.map(function(x){ return x.from; }).filter(Boolean)), to = uniq(r.riders.map(function(x){ return x.to; }).filter(Boolean));
+    if (!fr.length && !to.length) return 'Places not set yet';
+    var one = function(l, none){ return l.length > 1 ? 'several places' : (l[0] || none); };
+    return one(fr, 'pickup not set') + ' to ' + one(to, 'drop-off not set');
   }
-  function tripLine(t){
-    var verb = t.dir === 'in' ? (t.mode === 'flight' ? 'lands' : 'arrives') : 'departs';
-    var what = MODES[t.mode] + (t.no ? ' ' + t.no : '') + (t.other ? (t.dir === 'in' ? ' from ' : ' to ') + t.other : '');
-    var tm = clock24(eff(t)), dl = delayText(t);
-    return esc(what) + ', ' + verb + ' ' + tm + (dl ? ' (' + dl + ', was ' + clock24(t.time) + ')' : '');
+  function pkey(n){ return String(n || '').trim().toLowerCase(); }
+  // the stops with the families looked up, leaving out any family no longer on the ride
+  function stopsOf(r){
+    var by = {};
+    r.riders.forEach(function(x){ by[x.id] = x; });
+    var get = function(ids){ return ids.map(function(id){ return by[id]; }).filter(Boolean); };
+    return r.stops.map(function(x){
+      var pick = get(x.pick), times = pick.map(function(y){ return y.time; }).filter(Boolean).sort();
+      return { s:x, place:x.place, pick:pick, drop:get(x.drop), time:times[0] || '' };
+    });
   }
-  function statusUrl(t){
-    var q = t.mode === 'flight' ? t.no + ' flight status' : (t.mode === 'train' ? t.no + ' train running status' : t.no + ' bus');
-    return 'https://www.google.com/search?q=' + encodeURIComponent(q);
+  // the stop index where each family is picked up and dropped off
+  function stopIndex(st){
+    var on = {}, off = {};
+    st.forEach(function(x, i){ x.pick.forEach(function(y){ on[y.id] = i; }); x.drop.forEach(function(y){ off[y.id] = i; }); });
+    return { on:on, off:off };
   }
+  function backwards(r, st){ var ix = stopIndex(st); return r.riders.filter(function(x){ return x.id in ix.on && x.id in ix.off && ix.off[x.id] < ix.on[x.id]; }); }
+  function names(xs){ return xs.map(gname).join(', '); }
+  function stopLines(x){ return [x.pick.length ? 'Pick: ' + names(x.pick) : '', x.drop.length ? 'Drop: ' + names(x.drop) : ''].filter(Boolean); }
+  function stopsView(st){
+    return '<ol class="stops">' + st.map(function(x){
+      return '<li><span class="sx"><b>' + esc(x.place) + '</b>' + (x.time ? ' <span class="muted">' + clock24(x.time) + '</span>' : '') +
+        stopLines(x).map(function(l){ return '<div class="muted">' + esc(l) + '</div>'; }).join('') + '</span></li>';
+    }).join('') + '</ol>';
+  }
+  // pick up and drop off choices for one stop: families whose pickup or drop-off is this place first
+  function stopChoices(r, st, i){
+    var ix = stopIndex(st), place = pkey(st[i].place), here = [], rest = [];
+    r.riders.forEach(function(x){
+      if (!(x.id in ix.on)) (pkey(x.from) === place ? here : rest).push('<option value="pick:' + x.id + '">Pick up ' + esc(gname(x)) + '</option>');
+      if (!(x.id in ix.off)) (pkey(x.to) === place ? here : rest).push('<option value="drop:' + x.id + '">Drop off ' + esc(gname(x)) + '</option>');
+    });
+    if (!here.length && !rest.length) return '';
+    return '<select class="stopadd" data-stopadd="' + i + '" data-ride="' + r.id + '" aria-label="Add a pick up or drop off"><option value="">+ Pick up or drop off</option>' +
+      (here.length ? '<optgroup label="At ' + esc(st[i].place) + '">' + here.join('') + '</optgroup>' : '') +
+      (rest.length ? '<optgroup label="' + (here.length ? 'Everyone else' : 'Families on this ride') + '">' + rest.join('') + '</optgroup>' : '') + '</select>';
+  }
+  function stopsHtml(r){
+    var st = stopsOf(r), bad = backwards(r, st), ix = stopIndex(st);
+    var h = '<div class="det">';
+    if (st.length > 1) h += '<div class="muted" style="font-size:13px">' + (FINE ? 'Drag the stops to change the order.' : 'Use the arrows to change the order.') + '</div>';
+    h += '<ol class="stops">';
+    st.forEach(function(x, i){
+      var tag = function(kind, xs){
+        return xs.length ? '<div class="acts"><span class="ak">' + (kind === 'pick' ? 'Pick' : 'Drop') + ':</span> ' + xs.map(function(y){
+          return '<span class="tag">' + esc(gname(y)) + '<button class="tx-x" data-act="stop-x" data-id="' + r.id + '" data-i="' + i + '" data-k="' + kind + '" data-x="' + y.id + '" aria-label="Remove">&times;</button></span>';
+        }).join('') + '</div>' : '';
+      };
+      h += '<li data-stop="' + i + '" data-ride="' + r.id + '"' + (FINE ? ' draggable="true"' : '') + '>' +
+        (FINE ? '<span class="grip" aria-hidden="true">&#8801;</span>' : '') +
+        '<div class="sx"><b>' + esc(x.place) + '</b>' + (x.time ? ' <span class="muted">' + clock24(x.time) + '</span>' : '') +
+        tag('pick', x.pick) + tag('drop', x.drop) + stopChoices(r, st, i) + '</div>' +
+        (FINE ? '' : '<button class="x" data-act="stop-up" data-id="' + r.id + '" data-i="' + i + '" aria-label="Move up"' + (i ? '' : ' disabled') + '>&#8593;</button>' +
+                     '<button class="x" data-act="stop-down" data-id="' + r.id + '" data-i="' + i + '" aria-label="Move down"' + (i < st.length - 1 ? '' : ' disabled') + '>&#8595;</button>') +
+        '<button class="x" data-act="stop-del" data-id="' + r.id + '" data-i="' + i + '" aria-label="Remove stop" title="Remove stop">&times;</button></li>';
+    });
+    h += '</ol><button class="pill" data-act="stop-new" data-id="' + r.id + '">+ Add stop</button>';
+    if (bad.length) h += '<div class="warn" style="margin-top:8px">' + esc(names(bad)) + (bad.length === 1 ? ' is' : ' are') + ' dropped off before being picked up. Move the stops.</div>';
+    var loose = st.length ? r.riders.filter(function(x){ return !(x.id in ix.on) && !(x.id in ix.off); }) : [];
+    if (loose.length) h += '<div class="muted" style="font-size:13px;margin-top:6px">Not on any stop yet: ' + esc(names(loose)) + '</div>';
+    return h + '</div>';
+  }
+  // the most people in the vehicle at once, going stop by stop. A family with no pickup stop is counted from the start.
+  function peak(r){
+    var st = stopsOf(r), ix = stopIndex(st), on = {}, now = 0;
+    r.riders.forEach(function(x){ if (!(x.id in ix.on)){ on[x.id] = 1; now += x.n; } });
+    var top = now;
+    st.forEach(function(x){
+      x.pick.forEach(function(y){ if (!on[y.id]){ on[y.id] = 1; now += y.n; } });
+      x.drop.forEach(function(y){ if (on[y.id]){ on[y.id] = 0; now -= y.n; } });
+      top = Math.max(top, now);
+    });
+    return top;
+  }
+  function moveStop(rid, from, to){
+    var r = ride(rid); if (!r || from === to || to < 0 || to >= r.stops.length) return;
+    change(function(){ r.stops.splice(to, 0, r.stops.splice(from, 1)[0]); });
+  }
+  // take a family off every stop of a ride
+  function unstop(r, xid){ r.stops.forEach(function(x){ x.pick = x.pick.filter(function(id){ return id !== xid; }); x.drop = x.drop.filter(function(id){ return id !== xid; }); }); }
+  // add a stop: a place from the families on the ride, another saved place, or a new one
+  function openStop(rid){
+    var r = ride(rid); if (!r) return;
+    ovMode = { kind:'stop', ride:rid };
+    var fam = {}, order = [];
+    r.riders.forEach(function(x){
+      [['from', 'pick up'], ['to', 'drop off']].forEach(function(f){
+        var n = x[f[0]]; if (!n) return;
+        var k = pkey(n); if (!fam[k]){ fam[k] = { name:n.trim(), what:[] }; order.push(k); }
+        fam[k].what.push(f[1] + ' ' + gname(x));
+      });
+    });
+    var others = [VENUE].concat(places(city).map(function(p){ return p.name; })).filter(function(n, i, a){ return !fam[pkey(n)] && a.indexOf(n) === i; });
+    var btn = function(n, sub){ return '<button class="pickbtn" data-act="stop-add" data-place="' + esc(n) + '"><b>' + esc(n) + '</b>' + (sub ? '<span class="muted">' + esc(sub) + '</span>' : '') + '</button>'; };
+    var h = '<h3>Add a stop</h3><p class="sub">Pick a place, or type a new one.</p>';
+    if (order.length) h += '<label class="l">Places of the families on this ride</label>' + order.map(function(k){ return btn(fam[k].name, fam[k].what.join(', ')); }).join('');
+    if (others.length) h += '<label class="l">Other places</label>' + others.map(function(n){ return btn(n, ''); }).join('');
+    h += '<label class="l" for="spName">New place</label><div style="display:flex;gap:8px"><input id="spName" placeholder="Gandhi Maidan"><button class="btn" data-act="stop-add-new" style="flex:none">Add</button></div>';
+    h += '<div class="err" id="stopErr"></div><div class="row"><button class="btn ghost" data-act="close">Cancel</button></div>';
+    openOv(h);
+  }
+  function addStop(place){
+    var r = ride(ovMode.ride); if (!r) return closeOv();
+    closeOv(); open[r.id] = true;
+    change(function(){ r.stops.push({ id:nid('s'), place:place, pick:[], drop:[] }); });
+  }
+  function statusUrl(no){ return 'https://www.google.com/search?q=' + encodeURIComponent(no + ' status'); }
 
   // ---------- rendering ----------
   function render(){
     if (!T) return;
     $('cityTabs').innerHTML = CITIES.map(function(c){
-      var n = T.trips.filter(function(t){ return t.city === c.key && !t.self && !runOf(t.id); }).length;
+      var n = waiting(c.key).length;
       return '<button class="filter' + (c.key === city ? ' active' : '') + '" role="tab" data-act="city" data-c="' + c.key + '">' + esc(c.label) +
         (n ? '<span class="cnt" title="Still need a ride">' + n + '</span>' : '') + '</button>';
     }).join('');
     Array.prototype.forEach.call(document.querySelectorAll('#viewSeg button'), function(b){ b.classList.toggle('on', b.getAttribute('data-v') === view); });
-    $('newRunBtn').textContent = view === 'time' && leg === 'out' ? 'New drop' : 'New pickup';
     if (view === 'time') renderTime(); else renderDriver();
     renderNotices(); paintSave();
   }
 
-  function chip(t){
-    var g = t.g && G[t.g];
-    return '<div class="chip ' + sideCls(t.g) + (selTrip === t.id ? ' sel' : '') + '" data-trip="' + t.id + '"' + (FINE ? ' draggable="true"' : '') + '>' +
-      '<div class="tx"><div><span class="dir ' + t.dir + '">' + (t.dir === 'in' ? 'Arriving' : 'Leaving') + '</span><span class="nm">' + esc(g ? g.name : t.name) + '</span> <span class="ct">· ' + t.n + '</span></div>' +
-      '<div class="dt">' + placeName(t.city, t.place) + '. ' + tripLine(t) + '</div></div>' +
-      (FINE ? '' : '<button class="ed" data-act="edit-trip" data-id="' + t.id + '" aria-label="Edit travel" title="Edit">&#9998;</button>') + '</div>';
+  function famChip(gk){
+    var g = G[gk], k = rideCount(gk);
+    return '<div class="chip ' + sideCls(gk) + (sel === gk ? ' sel' : '') + '" data-fam="' + esc(gk) + '"' + (FINE ? ' draggable="true"' : '') + '>' +
+      '<div class="tx"><span class="nm">' + esc(g.name) + '</span> <span class="ct">· ' + g.n + '</span>' +
+      (k ? '<div class="dt">' + plural(k, 'ride', 'rides') + ' planned</div>' : '') + '</div></div>';
+  }
+  function riderChip(x){
+    var line = [];
+    if (x.from || x.to) line.push(esc(x.from || '?') + ' to ' + esc(x.to || '?'));
+    if (x.time) line.push('pickup ' + clock24(x.time));
+    if (x.no) line.push(esc(x.no));
+    return '<div class="chip ' + sideCls(x.g) + '" data-rider="' + x.id + '"' + (FINE ? ' draggable="true"' : '') + '>' +
+      '<div class="tx"><span class="nm">' + esc(gname(x)) + '</span> <span class="ct">· ' + x.n + '</span>' + (x.last ? ' <span class="lastb">last ride</span>' : '') +
+      '<div class="dt">' + (line.length ? line.join(', ') : '<i>' + (FINE ? 'Click' : 'Tap') + ' to add pickup, time and drop-off</i>') + '</div></div></div>';
   }
   function vehSelect(r){
     var vs = cityVehicles();
@@ -489,117 +611,91 @@
     vs.forEach(function(v){ h += '<option value="' + v.id + '"' + (v.id === r.veh ? ' selected' : '') + '>' + esc(vname(v)) + (v.plate ? ' (' + esc(v.plate) + ')' : '') + '</option>'; });
     return h + '<option value="__new">+ New vehicle</option></select>';
   }
-  function details(r, i){
-    var h = '<div class="det">';
-    i.ts.forEach(function(t){
-      var g = t.g && G[t.g];
-      h += '<div class="who"><b>' + esc(g ? g.name : t.name) + '</b> (' + t.n + '): ' + tripLine(t) +
-        (t.dir === 'in' ? ', out about ' + clock(abs(t.date, eff(t)) + T.exit[t.mode], i.a.date) : '') +
-        (g && g.phone ? '. <a href="tel:+' + waNum(g.phone) + '">' + esc(g.phone) + '</a>' : '') +
-        (t.no ? '. <a href="' + statusUrl(t) + '" target="_blank" rel="noopener">Check status</a>' : '') + '</div>';
-    });
-    var pn = esc(placeName(i.a.city, i.a.place));
-    if (i.a.dir === 'in'){
-      h += '<div class="sum">Leave the venue ' + clock(i.start, i.a.date) + ', reach ' + pn + ' ' + clock(i.reach, i.a.date) + '. ' +
-        'Driver waits ' + dur(i.wait) + ' until the last family is out, about ' + clock(i.last, i.a.date) + '. Back at the venue about ' + clock(i.end, i.a.date) + '.</div>';
-      if (i.wait > 120) h += '<div class="warn">That is a long wait. Two separate pickups may be better.</div>';
-    } else {
-      h += '<div class="sum">Leave the venue by ' + clock(i.start, i.a.date) + ' to reach ' + pn + ' at ' + clock(i.reach, i.a.date) +
-        ' (' + T.early.flight / 60 + 'h before a flight, ' + T.early.train + ' min before a train). Back at the venue about ' + clock(i.end, i.a.date) + '.</div>';
-    }
-    return h + '</div>';
-  }
-  function runCard(r){
-    var i = info(r), v = veh(r.veh), cap = v && v.seats ? v.seats : 0, people = i ? i.people : 0, over = cap && people > cap, cl = clashOf(r);
-    var h = '<div class="run' + (over ? ' over' : '') + '" id="run-' + r.id + '">';
-    if (i){
-      h += '<div class="run-h"><span class="dir ' + i.a.dir + '">' + (i.a.dir === 'in' ? 'Pickup' : 'Drop') + '</span>' +
-        '<span class="pl">' + esc(placeName(i.a.city, i.a.place)) + '</span>' +
-        '<span class="run-t">' + (i.a.dir === 'in' ? 'leave venue ' + clock(i.start, i.a.date) + ', back about ' + clock(i.end, i.a.date)
-                                                  : 'leave venue by ' + clock(i.start, i.a.date) + ', back about ' + clock(i.end, i.a.date)) + '</span></div>';
-    } else {
-      h += '<div class="run-h"><span class="pl">New pickup</span><span class="run-t">Drag a family here. The first one sets the place and time.</span></div>';
-    }
+  function rideCard(r){
+    var v = veh(r.veh), cap = v && v.seats ? v.seats : 0, p = people(r), pk = peak(r), over = cap && pk > cap, cl = clashOf(r);
+    var h = '<div class="run' + (over ? ' over' : '') + '" id="ride-' + r.id + '">';
+    h += '<div class="run-h"><span class="pl">' + esc(route(r)) + '</span></div>';
+    h += '<div class="run-tm"><label>Date <input type="date" data-rf="date" data-id="' + r.id + '" value="' + r.date + '"></label>' +
+      '<label>Pickup <input type="time" data-rf="start" data-id="' + r.id + '" value="' + r.start + '"></label>' +
+      '<label>Drop-off <input type="time" data-rf="end" data-id="' + r.id + '" value="' + r.end + '"></label></div>';
     h += '<div class="run-v">' + vehSelect(r) +
-      '<span class="seats' + (over ? ' over' : '') + '">' + (cap ? people + ' of ' + cap + ' seats' : plural(people, 'person', 'people')) + '</span>' +
-      (cl ? '<span class="warn">Same vehicle is busy then (' + esc(placeName(cl.city, info(cl).a.place)) + ', ' + clock(info(cl).start) + ')</span>' : '') +
-      '<span class="sp1"></span>' +
-      (i ? '<button class="pill" data-act="det" data-id="' + r.id + '">' + (open[r.id] ? 'Hide details' : 'Details') + '</button>' : '') +
-      '<button class="pill" data-act="del-run" data-id="' + r.id + '">Remove</button></div>';
-    h += '<div class="drop zone" data-zone="' + r.id + '">' + (r.trips.map(trip).filter(Boolean).map(chip).join('') || '<div class="empty">' + (FINE ? 'Drag families here' : 'Tap a family, then tap here') + '</div>') + '</div>';
-    if (i && open[r.id]) h += details(r, i);
+      '<span class="seats' + (over ? ' over' : '') + '">' + (cap ? pk + ' of ' + cap + ' seats' : plural(pk, 'person', 'people')) + (pk < p ? ' at most, ' + p + ' in all' : '') + '</span>' +
+      (cl ? '<span class="warn">Same vehicle has another ride then (' + fmtDay(cl.date) + ', ' + clock24(cl.start) + ')</span>' : '') +
+      '<span class="sp1"></span>' + (r.riders.length ? '<button class="pill' + (open[r.id] ? ' on' : '') + '" data-act="stops" data-id="' + r.id + '">Stops' + (r.stops.length ? ' (' + r.stops.length + ')' : '') + '</button>' : '') +
+      '<button class="pill" data-act="del-ride" data-id="' + r.id + '">Remove</button></div>';
+    h += '<div class="drop zone" data-zone="' + r.id + '">' + (r.riders.map(riderChip).join('') ||
+      '<div class="empty">' + (FINE ? 'Drag families here' : 'Tap a family, then tap here') + '</div>') + '</div>';
+    if (open[r.id] && r.riders.length) h += stopsHtml(r);
+    else if (r.riders.length && backwards(r, stopsOf(r)).length) h += '<div class="warn" style="margin-top:8px">Some families are dropped off before being picked up. Open Stops to fix the order.</div>';
     return h + '</div>';
   }
   function renderTime(){
-    var all = T.trips.filter(function(t){ return t.city === city; });
-    var mine = all.filter(function(t){ return t.dir === leg; });
-    var need = function(d){ return all.filter(function(t){ return t.dir === d && !t.self && !runOf(t.id); }).length; };
-    var tabs = '<div class="seg legseg" role="tablist">' + [['in', 'Arrivals'], ['out', 'Departures']].map(function(x){
-      var n = need(x[0]);
-      return '<button role="tab" data-act="leg" data-l="' + x[0] + '"' + (x[0] === leg ? ' class="on"' : '') + '>' + x[1] + (n ? ' <span class="lc">' + n + '</span>' : '') + '</button>';
-    }).join('') + '</div>';
-    var waiting = mine.filter(function(t){ return !t.self && !runOf(t.id); }).sort(function(a, b){ return abs(a.date, eff(a)) - abs(b.date, eff(b)); });
-    var h = tabs + '<div class="board"><div class="pool zone" data-zone="">';
-    h += '<div class="pool-h">Needs a ride <span>' + plural(waiting.length, 'trip', 'trips') + '</span></div>';
-    var lastDay = '';
-    waiting.forEach(function(t){
-      if (t.date !== lastDay){ h += '<div class="day-h">' + fmtDow(t.date) + '</div>'; lastDay = t.date; }
-      h += chip(t);
-    });
-    if (!waiting.length) h += '<div class="empty">' + (mine.length ? 'Everyone has a ride.' : 'No ' + (leg === 'in' ? 'arrivals' : 'departures') + ' added yet. Click a name below to add one.') + '</div>';
-    var selfs = mine.filter(function(t){ return t.self; }).sort(function(a, b){ return abs(a.date, eff(a)) - abs(b.date, eff(b)); });
-    h += '<div class="pool-h" style="margin-top:18px">Vehicle not required <span>' + plural(selfs.length, 'trip', 'trips') + '</span></div>';
-    h += '<div class="zone selfz" data-zone="__self">' + (selfs.map(chip).join('') || '<div class="empty">' + (FINE ? 'Drag a family here if they have their own ride' : 'Tap a family, then tap here if they have their own ride') + '</div>') + '</div>';
-    var withTrips = {};
-    mine.forEach(function(t){ if (t.g) withTrips[t.g] = 1; });   // only this tab's direction
-    var none = cityGuests(city).filter(function(k){ return !withTrips[k]; });
-    if (none.length){
-      h += '<div class="pool-h" style="margin-top:18px">No ' + (leg === 'in' ? 'arrival' : 'departure') + ' details yet <span>' + none.length + '</span></div>';
-      h += none.map(function(k){ return '<button class="nochip" data-act="fam" data-g="' + esc(k) + '">' + esc(G[k].name) + '</button>'; }).join('');
-    }
-    h += '<button class="nochip" data-act="fam" data-g="" style="margin-top:' + (none.length ? 4 : 18) + 'px">+ Someone not on the guest list</button>';
+    var wait = waiting(city), selfs = selfList().filter(function(k){ return G[k]; });
+    var h = '<div class="board"><div class="pool zone" data-zone="">';
+    h += '<div class="pool-h">Needs a ride <span>' + plural(wait.length, 'family', 'families') + '</span></div>';
+    h += wait.map(famChip).join('') || '<div class="empty">Everyone has their rides.</div>';
+    h += '<div class="pool-h" style="margin-top:18px">Vehicle not required <span>' + plural(selfs.length, 'family', 'families') + '</span></div>';
+    h += '<div class="zone selfz" data-zone="__self">' + (selfs.map(famChip).join('') ||
+      '<div class="empty">' + (FINE ? 'Drag a family here if they have their own ride' : 'Tap a family, then tap here if they have their own ride') + '</div>') + '</div>';
     h += '</div><div>';
-    var rs = cityRuns().filter(function(r){ var i = info(r); return !i || i.a.dir === leg; }), empty = rs.filter(function(r){ return !info(r); }), full = rs.filter(function(r){ return info(r); });
-    full.sort(function(a, b){ return info(a).start - info(b).start; });
-    h += empty.map(runCard).join('');
-    lastDay = '';
-    full.forEach(function(r){
-      var d = info(r).a.date;
-      if (d !== lastDay){ h += '<div class="day-h">' + fmtDow(d) + '</div>'; lastDay = d; }
-      h += runCard(r);
+    var rs = cityRides(), lastDay = '';
+    rs.forEach(function(r){
+      if (r.date !== lastDay){ h += '<div class="day-h">' + fmtDow(r.date) + '</div>'; lastDay = r.date; }
+      h += rideCard(r);
     });
-    if (!rs.length) h += '<div class="notice"><span class="sp">No ' + (leg === 'in' ? 'pickups' : 'drops') + ' yet. Press <b>' + (leg === 'in' ? 'New pickup' : 'New drop') + '</b>, pick a vehicle, then drag families onto the card.</span></div>';
+    if (!rs.length) h += '<div class="notice"><span class="sp">No rides yet. Press <b>New ride</b>, pick a vehicle and the times, then drag families onto the card.</span></div>';
     h += '</div></div>';
     $('main').innerHTML = h;
   }
 
+  function riderText(x){
+    var g = x.g && G[x.g];
+    return 'Pick up ' + gname(x) + ' (' + x.n + ')' + (x.time ? ' at ' + clock24(x.time) : '') + (x.from ? ' from ' + x.from : '') +
+      (x.to ? ', drop at ' + x.to : '') + (x.no ? ', ' + x.no : '') + (g && g.phone ? ', phone ' + g.phone : '');
+  }
   function schedText(v, date){
-    var rs = T.runs.filter(function(r){ return r.veh === v.id; }).map(function(r){ return { r:r, i:info(r) }; })
-      .filter(function(x){ return x.i && x.i.a.date === date; }).sort(function(a, b){ return a.i.start - b.i.start; });
+    var rs = T.rides.filter(function(r){ return r.veh === v.id && r.date === date; }).sort(byTime);
     var lines = [fmtDow(date) + (v.type ? ', ' + v.type : '') + (v.plate ? ' ' + v.plate : '')];
-    rs.forEach(function(x){
-      var i = x.i, pn = placeName(i.a.city, i.a.place);
+    rs.forEach(function(r){
       lines.push('');
-      lines.push(clock(i.start, date) + ': leave the venue for ' + pn + (i.a.dir === 'in' ? ', be there by ' + clock(i.reach, date) : ', reach by ' + clock(i.reach, date)));
-      i.ts.forEach(function(t){
-        var g = t.g && G[t.g], verb = t.dir === 'in' ? (t.mode === 'flight' ? 'lands' : 'arrives') : 'departs';
-        lines.push((t.dir === 'in' ? 'Pick up ' : 'Drop ') + (g ? g.name : t.name) + ' (' + t.n + '), ' + MODES[t.mode] + (t.no ? ' ' + t.no : '') + ' ' + verb + ' ' + clock24(eff(t)) + (g && g.phone ? ', phone ' + g.phone : ''));
+      lines.push(clock24(r.start) + ' to ' + clock24(r.end) + ': ' + route(r));
+      var st = stopsOf(r);
+      if (!st.length){ r.riders.forEach(function(x){ lines.push(riderText(x)); }); return; }
+      st.forEach(function(x, i){
+        lines.push((i + 1) + '. ' + x.place + (x.time ? ', ' + clock24(x.time) : ''));
+        stopLines(x).forEach(function(l){ lines.push('   ' + l); });
       });
-      lines.push('Back at the venue about ' + clock(i.end, date));
+      r.riders.forEach(function(x){
+        var g = x.g && G[x.g], bits = [x.no, g && g.phone ? 'phone ' + g.phone : ''].filter(Boolean);
+        if (bits.length) lines.push(gname(x) + ' (' + x.n + '): ' + bits.join(', '));
+      });
     });
-    return { text:lines.join('\n'), runs:rs };
+    return { text:lines.join('\n'), rides:rs };
+  }
+  function details(r){
+    var h = '<div class="det">';
+    r.riders.forEach(function(x){
+      var g = x.g && G[x.g];
+      h += '<div class="who"><b>' + esc(gname(x)) + '</b> (' + x.n + '): ' + (x.time ? 'pickup ' + clock24(x.time) : 'pickup time not set') +
+        ', ' + esc(x.from || 'pickup not set') + ' to ' + esc(x.to || 'drop-off not set') + (x.no ? ', ' + esc(x.no) : '') +
+        (g && g.phone ? '. <a href="tel:+' + waNum(g.phone) + '">' + esc(g.phone) + '</a>' : '') +
+        (x.no ? '. <a href="' + statusUrl(x.no) + '" target="_blank" rel="noopener">Check status</a>' : '') + '</div>';
+    });
+    if (!r.riders.length) h += '<div class="who muted">No families on this ride yet.</div>';
+    var st = stopsOf(r);
+    if (st.length) h += stopsView(st);
+    return h + '<div class="sum">Pickup ' + clock24(r.start) + ', drop-off ' + clock24(r.end) + '.</div></div>';
   }
   function renderDriver(){
-    var rs = cityRuns().map(function(r){ return { r:r, i:info(r) }; }).filter(function(x){ return x.i; });
-    var days = []; rs.forEach(function(x){ if (days.indexOf(x.i.a.date) < 0) days.push(x.i.a.date); });
-    days.sort();
-    if (!days.length){ $('main').innerHTML = '<div class="notice"><span class="sp">No pickups with families yet. Plan them in <b>By time</b> first.</span></div>'; return; }
+    var rs = cityRides();
+    var days = uniq(rs.map(function(r){ return r.date; })).sort();
+    if (!days.length){ $('main').innerHTML = '<div class="notice"><span class="sp">No rides yet. Plan them in <b>By time</b> first.</span></div>'; return; }
     if (days.indexOf(dday) < 0) dday = days[0];
-    var today = rs.filter(function(x){ return x.i.a.date === dday; });
-    var lo = Math.min.apply(null, today.map(function(x){ return x.i.start; })), hi = Math.max.apply(null, today.map(function(x){ return x.i.end; }));
+    var today = rs.filter(function(r){ return r.date === dday; });
+    var lo = Math.min.apply(null, today.map(function(r){ return span(r).s; })), hi = Math.max.apply(null, today.map(function(r){ return span(r).e; }));
     var base = dayNum(dday) * 1440;
     lo = Math.min(base + 6 * 60, Math.floor(lo / 60) * 60); hi = Math.max(base + 22 * 60, Math.ceil(hi / 60) * 60);
-    var span = hi - lo, pc = function(x){ return ((x - lo) / span * 100).toFixed(2) + '%'; };
+    var len = hi - lo, pc = function(x){ return ((x - lo) / len * 100).toFixed(2) + '%'; };
     var h = '<div class="tabs" style="margin-bottom:14px">' + days.map(function(d){
       return '<button class="filter' + (d === dday ? ' active' : '') + '" data-act="dday" data-d="' + d + '">' + fmtDow(d) + '</button>'; }).join('') + '</div>';
     var ticks = '';
@@ -608,29 +704,29 @@
     for (m = lo + 60; m < hi; m += 60) hrs += '<div class="hr" style="left:' + pc(m) + '"></div>';
     h += '<div class="tl"><div class="axis-pad"></div><div class="axis">' + ticks + '</div>';
     var vs = cityVehicles().slice();
-    if (today.some(function(x){ return !veh(x.r.veh); })) vs.push(null);
+    if (today.some(function(r){ return !veh(r.veh); })) vs.push(null);
     vs.forEach(function(v){
-      var mineR = today.filter(function(x){ return v ? x.r.veh === v.id : !veh(x.r.veh); });
+      var mineR = today.filter(function(r){ return v ? r.veh === v.id : !veh(r.veh); });
       h += '<div class="lab"><b>' + esc(v ? (v.driver || 'No driver name') : 'No vehicle yet') + '</b>' +
         (v ? '<div class="muted">' + esc([v.type, v.plate, v.seats ? v.seats + ' seats' : ''].filter(Boolean).join(' · ')) + '</div>' : '') +
         (v && v.phone ? '<div><a href="tel:+' + waNum(v.phone) + '">' + esc(v.phone) + '</a></div>' : '') +
         (v && mineR.length ? '<div class="btns"><button class="pill" data-act="copy" data-id="' + v.id + '">Copy schedule</button>' +
           (v.phone ? '<a class="pill" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/' + waNum(v.phone) + '?text=' + encodeURIComponent(schedText(v, dday).text) + '">WhatsApp</a>' : '') + '</div>' : '') +
-        '</div><div class="lane">' + hrs + mineR.map(function(x){
-          var i = x.i, cl = clashOf(x.r);
-          return '<div class="blk ' + i.a.dir + (selRun === x.r.id ? ' sel' : '') + (cl ? ' clash' : '') + '" data-act="blk" data-id="' + x.r.id + '" style="left:' + pc(i.start) + ';width:calc(' + pc(i.end) + ' - ' + pc(i.start) + ')" title="' +
-            esc((i.a.dir === 'in' ? 'Pickup at ' : 'Drop at ') + placeName(i.a.city, i.a.place) + ', ' + clock(i.start) + ' to ' + clock(i.end)) + '">' +
-            esc(placeName(i.a.city, i.a.place)) + '<br>' + clock(i.start) + ', ' + plural(i.people, 'person', 'people') + '</div>';
+        '</div><div class="lane">' + hrs + mineR.map(function(r){
+          var s = span(r);
+          return '<div class="blk in' + (selRun === r.id ? ' sel' : '') + (clashOf(r) ? ' clash' : '') + '" data-act="blk" data-id="' + r.id + '" style="left:' + pc(s.s) + ';width:calc(' + pc(s.e) + ' - ' + pc(s.s) + ')" title="' +
+            esc(route(r) + ', ' + clock24(r.start) + ' to ' + clock24(r.end)) + '">' +
+            esc(route(r)) + '<br>' + clock24(r.start) + ', ' + plural(people(r), 'person', 'people') + '</div>';
         }).join('') + (mineR.length ? '' : '<div class="empty" style="padding:14px 10px">Free all day</div>') + '</div>';
     });
     h += '</div>';
-    var s = today.filter(function(x){ return x.r.id === selRun; })[0];
+    var s = today.filter(function(r){ return r.id === selRun; })[0];
     if (s){
-      h += '<div class="run" style="margin-top:16px"><div class="run-h"><span class="dir ' + s.i.a.dir + '">' + (s.i.a.dir === 'in' ? 'Pickup' : 'Drop') + '</span><span class="pl">' +
-        esc(placeName(s.i.a.city, s.i.a.place)) + '</span><span class="run-t">' + esc(vname(veh(s.r.veh))) + ', ' +
-        (veh(s.r.veh) && veh(s.r.veh).seats ? s.i.people + ' of ' + veh(s.r.veh).seats + ' seats' : plural(s.i.people, 'person', 'people')) + '</span></div>' + details(s.r, s.i) + '</div>';
+      var sv = veh(s.veh);
+      h += '<div class="run" style="margin-top:16px"><div class="run-h"><span class="pl">' + esc(route(s)) + '</span><span class="run-t">' + esc(vname(sv)) + ', ' +
+        (sv && sv.seats ? people(s) + ' of ' + sv.seats + ' seats' : plural(people(s), 'person', 'people')) + '</span></div>' + details(s) + '</div>';
     } else {
-      h += '<p class="muted" style="margin-top:14px">Click a trip on a driver\'s line to see who to pick up. Green is a pickup, red is a drop.</p>';
+      h += '<p class="muted" style="margin-top:14px">Click a ride on a driver\'s line to see who to pick up.</p>';
     }
     $('main').innerHTML = h;
   }
@@ -656,23 +752,39 @@
 
   // ---------- changes ----------
   function change(fn){ fn(); render(); scheduleSave(); }
-  function moveTrip(tid, zone){
-    var t = trip(tid); if (!t) return;
-    var cur = runOf(tid);
+  function unself(gk){ var s = selfList(), i = s.indexOf(gk); if (i >= 0) s.splice(i, 1); }
+  // a family from the left column dropped on a zone
+  function dropFam(gk, zone){
+    if (!G[gk]) return;
+    if (zone === '__self'){ if (selfList().indexOf(gk) < 0) change(function(){ selfList().push(gk); }); return; }
+    if (zone === ''){ if (selfList().indexOf(gk) >= 0) change(function(){ unself(gk); }); return; }
+    var r = ride(zone); if (!r) return;
+    if (r.riders.some(function(x){ return x.g === gk; })){ toast(G[gk].name + ' is already on this ride.'); return; }
+    ovMode = { kind:'last', g:gk, ride:r.id };
+    openOv('<h3>' + esc(G[gk].name) + '</h3><p class="sub">Is this their last ride in ' + esc(cdef(city).label) + '? ' +
+      'If they need more rides, they stay in Needs a ride so you can put them on another card.</p>' +
+      '<div class="row"><button class="btn ghost" data-act="last-no">They need more rides</button><button class="btn" data-act="last-yes">Last ride</button></div>');
+  }
+  function addRider(gk, rid, last){
+    var r = ride(rid), g = G[gk], f = r && r.riders[0];
+    if (!r || !g) return;
+    // the first family on the card sets where it goes; the pickup time starts at the card's pickup time
+    change(function(){
+      r.riders.push({ id:nid('x'), g:gk, name:g.name, n:g.n, from:f ? f.from : '', to:f ? f.to : '', no:'', time:r.start, last:last });
+      unself(gk);
+    });
+  }
+  // a family already on a ride, dragged somewhere else
+  function dropRider(xid, zone){
+    var f = riderOf(xid); if (!f) return;
     if (zone === '' || zone === '__self'){
-      var self = zone === '__self';
-      if (!cur && !!t.self === self) return;
-      change(function(){ if (cur) cur.trips.splice(cur.trips.indexOf(tid), 1); if (self) t.self = true; else delete t.self; });
+      change(function(){ f.r.riders.splice(f.r.riders.indexOf(f.x), 1); unstop(f.r, f.x.id); });
+      toast(gname(f.x) + ' taken off the ride');
       return;
     }
-    var r = run(zone); if (!r || r === cur) return;
-    var why = fits(t, r);
-    if (why){ toast(why); return; }
-    change(function(){
-      if (cur) cur.trips.splice(cur.trips.indexOf(tid), 1);
-      delete t.self;
-      r.trips.push(tid);
-    });
+    var r = ride(zone); if (!r || r === f.r) return;
+    if (f.x.g && r.riders.some(function(y){ return y.g === f.x.g; })){ toast(gname(f.x) + ' is already on that ride.'); return; }
+    change(function(){ f.r.riders.splice(f.r.riders.indexOf(f.x), 1); unstop(f.r, f.x.id); r.riders.push(f.x); });
   }
 
   // ---------- dialogs ----------
@@ -690,11 +802,13 @@
     return { id:nid('v'), city:city, type:$('nvType').value.trim(), plate:$('nvPlate').value.trim(), driver:$('nvDriver').value.trim(),
              phone:$('nvPhone').value.trim(), seats:Math.max(0, parseInt($('nvSeats').value, 10) || 0) };
   }
-  // pick a vehicle for a new pickup (runId null) or for an existing card
-  function openPick(runId){
-    ovMode = { kind:'pick', run:runId };
+  // the date of the last ride made in this city, else the first day of the stay
+  function defDate(){ var rs = T.rides.filter(function(r){ return r.city === city; }); return rs.length ? rs[rs.length - 1].date : cdef(city).day; }
+  // pick a vehicle for a new ride (rideId null) or for an existing card
+  function openPick(rideId){
+    ovMode = { kind:'pick', ride:rideId };
     var vs = cityVehicles();
-    var h = '<h3>' + (runId ? 'Pick a vehicle' : 'New pickup') + '</h3><p class="sub">Choose one of your vehicles, or add a new one.</p>';
+    var h = '<h3>' + (rideId ? 'Pick a vehicle' : 'New ride') + '</h3><p class="sub">Choose one of your vehicles, or add a new one.</p>';
     vs.forEach(function(v){
       h += '<label class="opt"><input type="radio" name="vp" value="' + v.id + '"><span><b>' + esc(vname(v)) + '</b>' +
         (v.plate || v.seats ? ' <span class="muted">' + esc([v.plate, v.seats ? v.seats + ' seats' : ''].filter(Boolean).join(', ')) + '</span>' : '') +
@@ -702,110 +816,71 @@
     });
     h += '<label class="opt"><input type="radio" name="vp" value="__new"' + (vs.length ? '' : ' checked') + '><span><b>+ Add new vehicle</b></span></label>';
     h += '<div id="nvBox"' + (vs.length ? ' class="hidden"' : '') + '>' + vehFields() + '</div>';
-    h += '<div class="err" id="pickErr"></div><div class="row"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="pick-ok">' + (runId ? 'Use this vehicle' : 'Create pickup') + '</button></div>';
+    if (!rideId) h += '<label class="l" for="nrDate">Date</label><input id="nrDate" type="date" value="' + defDate() + '">' +
+      '<div class="g2"><div><label class="l" for="nrStart">Pickup time</label><input id="nrStart" type="time" value="10:00"></div>' +
+      '<div><label class="l" for="nrEnd">Drop-off time</label><input id="nrEnd" type="time" value="11:00"></div></div>';
+    h += '<div class="err" id="pickErr"></div><div class="row"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="pick-ok">' + (rideId ? 'Use this vehicle' : 'Create ride') + '</button></div>';
     openOv(h);
   }
   function pickOk(){
+    var err = function(s){ $('pickErr').textContent = s; };
     var c = document.querySelector('input[name=vp]:checked');
-    if (!c){ $('pickErr').textContent = 'Pick a vehicle or add a new one.'; return; }
-    var m = ovMode, vid = c.value, nv = vid === '__new' ? readVeh() : null;
+    if (!c){ err('Pick a vehicle or add a new one.'); return; }
+    var m = ovMode, vid = c.value, nv = vid === '__new' ? readVeh() : null, nr = null;
+    if (!m.ride){
+      nr = { date:$('nrDate').value, start:$('nrStart').value, end:$('nrEnd').value };
+      if (!validDate(nr.date)){ err('Enter the date.'); return; }
+      if (!validTime(nr.start) || !validTime(nr.end)){ err('Enter the pickup and drop-off times.'); return; }
+    }
     change(function(){
       if (nv){ T.vehicles.push(nv); vid = nv.id; }
-      if (m.run){ var r = run(m.run); if (r) r.veh = vid; }
-      else T.runs.push({ id:nid('r'), city:city, veh:vid, trips:[] });
+      if (m.ride){ var r = ride(m.ride); if (r) r.veh = vid; }
+      else T.rides.push({ id:nid('r'), city:city, veh:vid, date:nr.date, start:nr.start, end:nr.end, riders:[], stops:[] });
     });
     closeOv();
-    if (!m.run) toast(FINE ? 'Pickup added at the top. Drag families onto it.' : 'Pickup added at the top. Tap a family, then tap the card.');
+    if (!m.ride) toast(FINE ? 'Ride added. Drag families onto it.' : 'Ride added. Tap a family, then tap the card.');
   }
 
-  // One dialog per family: its arrival and its departure in this city. A part left empty is not saved.
-  function famTrips(gk, name){
-    return T.trips.filter(function(t){ return t.city === city && (gk ? t.g === gk : !t.g && t.name === name); })
-      .sort(function(a, b){ return (a.dir === b.dir ? 0 : a.dir === 'in' ? -1 : 1) || abs(a.date, a.time) - abs(b.date, b.time); });
-  }
-  function legHtml(i, t, dir, n0){
-    var ps = places(city), mode = t ? t.mode : 'flight', o = dir === 'in';
-    return '<div class="leg" data-leg="' + i + '" data-dir="' + dir + '" data-id="' + (t ? t.id : '') + '">' +
-      '<div class="leg-h"><span class="dir ' + dir + '">' + (o ? 'Arriving' : 'Leaving') + '</span><span class="sp1"></span>' +
-      '<button class="pill" data-act="leg-clear" data-leg="' + i + '">Clear</button></div><div class="g2">' +
-      '<div><label class="l" for="fN' + i + '">People</label><input id="fN' + i + '" type="number" min="1" max="60" step="1" value="' + (t ? t.n : n0) + '"></div>' +
-      '<div><label class="l" for="fMode' + i + '">By</label><select id="fMode' + i + '" data-mode="' + i + '">' + Object.keys(MODES).map(function(k){ return '<option value="' + k + '"' + (k === mode ? ' selected' : '') + '>' + MODES[k] + '</option>'; }).join('') + '</select></div>' +
-      '<div><label class="l" for="fNo' + i + '">Flight, train or bus number</label><input id="fNo' + i + '" placeholder="AI 437" value="' + esc(t ? t.no : '') + '"></div>' +
-      '<div><label class="l" for="fOther' + i + '">' + (o ? 'Coming from' : 'Going to') + '</label><input id="fOther' + i + '" placeholder="Delhi" value="' + esc(t ? t.other : '') + '"></div>' +
-      '<div><label class="l" for="fPlace' + i + '">Airport or station</label><select id="fPlace' + i + '">' + ps.map(function(p){
-        var on = t ? p.id === t.place : p.kind === mode && !ps.slice(0, ps.indexOf(p)).some(function(q){ return q.kind === mode; });
-        return '<option value="' + p.id + '"' + (on ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '</select></div>' +
-      '<div><label class="l" for="fDate' + i + '">Date</label><input id="fDate' + i + '" type="date" value="' + (t ? t.date : '') + '"></div>' +
-      '<div><label class="l" for="fTime' + i + '">' + (o ? 'Arrives at' : 'Departs at') + ' (timetable)</label><input id="fTime' + i + '" type="time" value="' + (t ? t.time : '') + '"></div>' +
-      '<div><label class="l" for="fExp' + i + '">Now expected at</label><input id="fExp' + i + '" type="time" value="' + (t ? t.exp : '') + '"></div>' +
-      '<div style="align-self:end;padding-bottom:10px">' + (t && t.no ? '<a href="' + statusUrl(t) + '" target="_blank" rel="noopener">Check live status</a>' : '<span class="muted" style="font-size:13px">Fill this only if it is late or early.</span>') + '</div>' +
-      '</div></div>';
-  }
-  function openFam(gk, name, first){
-    var g = gk && G[gk], ts = famTrips(gk, name);
-    if (gk && !g && ts.length) name = ts[0].name;
-    ovMode = { kind:'fam', g:gk, name:name };
-    var legs = ts.map(function(t){ return { t:t, dir:t.dir }; });
-    if (!ts.some(function(t){ return t.dir === 'in'; })) legs.unshift({ t:null, dir:'in' });
-    if (!ts.some(function(t){ return t.dir === 'out'; })) legs.push({ t:null, dir:'out' });
-    if (first === 'out') legs.sort(function(a, b){ return (a.dir === 'out' ? 0 : 1) - (b.dir === 'out' ? 0 : 1); });
-    var n0 = g ? g.n : 1;
-    var h = '<h3>' + (g ? esc(g.name) + ' <span class="muted" style="font-weight:400">(' + g.n + ')</span>' : (name ? esc(name) : 'Someone not on the guest list')) + '</h3>' +
-      '<p class="sub">Arrival and departure in ' + esc(cdef(city).label) + '. Leave a part empty if you do not know it yet.</p>';
-    if (!gk) h += '<label class="l" for="fName">Name</label><input id="fName" value="' + esc(name || '') + '">';
-    h += legs.map(function(l, i){ return legHtml(i, l.t, l.dir, n0); }).join('');
-    h += '<div class="err" id="tripErr"></div><div class="row"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="fam-ok">Save</button></div>';
+  // one family on one ride: where from, where to, when, and the flight or train
+  function openRider(xid){
+    var f = riderOf(xid); if (!f) return;
+    var x = f.x, r = f.r;
+    ovMode = { kind:'rider', id:xid };
+    var h = '<h3>' + esc(gname(x)) + '</h3><p class="sub">' + esc(vname(veh(r.veh))) + ', ' + fmtDow(r.date) + '. Ride pickup ' + clock24(r.start) + ', drop-off ' + clock24(r.end) + '.</p>';
+    h += '<datalist id="plList">' + [VENUE].concat(places(city).map(function(p){ return p.name; })).map(function(n){ return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>';
+    h += '<div class="g2">' +
+      '<div><label class="l" for="xFrom">Pickup location</label><input id="xFrom" list="plList" placeholder="Patna Airport" value="' + esc(x.from) + '"></div>' +
+      '<div><label class="l" for="xTo">Drop-off location</label><input id="xTo" list="plList" placeholder="' + VENUE + '" value="' + esc(x.to) + '"></div>' +
+      '<div><label class="l" for="xTime">Pickup time</label><input id="xTime" type="time" value="' + (x.time || r.start) + '"></div>' +
+      '<div><label class="l" for="xNo">Flight, train or bus number</label><input id="xNo" placeholder="Optional, like AI 437" value="' + esc(x.no) + '"></div>' +
+      '<div><label class="l" for="xN">People</label><input id="xN" type="number" min="1" max="60" step="1" value="' + x.n + '"></div>' +
+      '<div style="align-self:end;padding-bottom:10px">' + (x.no ? '<a href="' + statusUrl(x.no) + '" target="_blank" rel="noopener">Check live status</a>' : '') + '</div></div>';
+    h += '<label class="opt" style="border:none;margin-top:6px"><input type="checkbox" id="xLast"' + (x.last ? ' checked' : '') + '><span>This is their last ride, so take them out of Needs a ride</span></label>';
+    h += '<div class="err" id="riderErr"></div><div class="row"><button class="btn ghost" data-act="rider-del">Take off this ride</button>' +
+      '<button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="rider-ok">Save</button></div>';
     openOv(h, true);
   }
-  function legClear(i){
-    ['fNo', 'fOther', 'fDate', 'fTime', 'fExp'].forEach(function(f){ $(f + i).value = ''; });
-  }
-  function famOk(){
-    var err = function(s){ $('tripErr').textContent = s; };
-    var gk = ovMode.g, name = gk ? (G[gk] ? G[gk].name : ovMode.name) : $('fName').value.trim();
-    if (!name){ err('Type a name.'); return; }
-    var keep = [], drop = [], bad = '';
-    Array.prototype.forEach.call(document.querySelectorAll('#ovModal .leg'), function(el){
-      if (bad) return;
-      var i = el.getAttribute('data-leg'), id = el.getAttribute('data-id'), dir = el.getAttribute('data-dir');
-      var word = dir === 'in' ? 'arrival' : 'departure';
-      var v = function(f){ return $(f + i).value.trim(); };
-      if (!v('fNo') && !v('fOther') && !v('fDate') && !v('fTime') && !v('fExp')){ if (id) drop.push(id); return; }
-      if (!v('fPlace')){ bad = 'Add an airport or station under Places first.'; return; }
-      if (!validDate(v('fDate'))){ bad = 'Enter the ' + word + ' date.'; return; }
-      if (!validTime(v('fTime'))){ bad = 'Enter the ' + word + ' time from the ticket.'; return; }
-      if (v('fExp') && !validTime(v('fExp'))){ bad = 'The expected ' + word + ' time is not valid.'; return; }
-      keep.push({ id:id, o:{ city:city, g:gk, name:name, n:Math.max(1, parseInt(v('fN'), 10) || 1), dir:dir, mode:v('fMode'),
-        no:v('fNo'), other:v('fOther'), place:v('fPlace'), date:v('fDate'), time:v('fTime'), exp:v('fExp') } });
-    });
-    if (bad){ err(bad); return; }
-    var moved = 0, old = famTrips(gk, ovMode.name);
+  function riderOk(){
+    var f = riderOf(ovMode.id); if (!f) return closeOv();
+    var t = $('xTime').value;
+    if (!validTime(t)){ $('riderErr').textContent = 'Enter the pickup time.'; return; }
     change(function(){
-      keep.forEach(function(k){
-        if (!k.id){ T.trips.push(Object.assign({ id:nid('t') }, k.o)); return; }
-        var t = trip(k.id); Object.assign(t, k.o);
-        var r = runOf(k.id);
-        if (r){
-          r.trips.splice(r.trips.indexOf(k.id), 1);
-          if (fits(t, r)) r.trips.push(k.id); else moved++;
-        }
-      });
-      // a renamed free-text person: carry the name to any trips not in this dialog
-      if (!gk) old.forEach(function(t){ t.name = name; });
-      drop.forEach(function(id){
-        var r = runOf(id); if (r) r.trips.splice(r.trips.indexOf(id), 1);
-        T.trips = T.trips.filter(function(t){ return t.id !== id; });
-      });
+      Object.assign(f.x, { from:$('xFrom').value.trim(), to:$('xTo').value.trim(), time:t, no:$('xNo').value.trim(),
+                           n:Math.max(1, parseInt($('xN').value, 10) || 1), last:$('xLast').checked });
     });
     closeOv();
-    if (moved) toast('Taken out of its pickup: the place, date or direction changed.');
-    else if (drop.length) toast(plural(drop.length, 'trip', 'trips') + ' removed');
+  }
+  function riderDel(){
+    var f = riderOf(ovMode.id);
+    if (f) change(function(){ f.r.riders.splice(f.r.riders.indexOf(f.x), 1); unstop(f.r, f.x.id); });
+    closeOv();
+    if (f) toast(gname(f.x) + ' taken off the ride');
   }
 
   function openVehicles(){
     ovMode = { kind:'vehicles' };
     var vs = cityVehicles();
-    var h = '<h3>Vehicles in ' + esc(cdef(city).label) + '</h3><p class="sub">All fields are optional. A vehicle can do as many pickups as you like.</p>';
+    var h = '<h3>Vehicles in ' + esc(cdef(city).label) + '</h3><p class="sub">All fields are optional. A vehicle can do as many rides as you like.</p>';
     if (vs.length){
       h += '<div style="overflow-x:auto"><table class="vt"><tr><th>Type</th><th>Plate</th><th>Seats</th><th>Driver</th><th>Phone</th><th></th></tr>';
       vs.forEach(function(v){
@@ -829,32 +904,20 @@
   }
   function openPlaces(){
     ovMode = { kind:'places' };
-    var h = '<h3>Places in ' + esc(cdef(city).label) + '</h3><p class="sub">Airports, stations and bus stands, with the drive time from the venue. These times set when each car leaves and gets back, so check them.</p>';
-    h += '<div style="overflow-x:auto"><table class="vt"><tr><th>Name</th><th>For</th><th>Drive (min)</th><th></th></tr>';
+    var h = '<h3>Places in ' + esc(cdef(city).label) + '</h3><p class="sub">These are suggested when you type a pickup or drop-off location. You can always type any other place.</p>';
+    h += '<div style="overflow-x:auto"><table class="vt"><tr><th>Name</th><th></th></tr>';
     places(city).forEach(function(p){
-      h += '<tr data-pid="' + p.id + '"><td><input data-f="name" value="' + esc(p.name) + '"></td><td><select data-f="kind" style="height:36px;padding:4px 8px">' +
-        Object.keys(MODES).map(function(k){ return '<option value="' + k + '"' + (k === p.kind ? ' selected' : '') + '>' + MODES[k] + '</option>'; }).join('') + '</select></td>' +
-        '<td><input data-f="mins" type="number" min="0" step="5" style="width:90px" value="' + p.mins + '"></td>' +
-        '<td><button class="x" data-act="place-del" data-id="' + p.id + '" aria-label="Remove place" title="Remove">&times;</button></td></tr>';
+      h += '<tr data-pid="' + p.id + '"><td><input data-f="name" value="' + esc(p.name) + '"></td>' +
+        '<td style="width:40px"><button class="x" data-act="place-del" data-id="' + p.id + '" aria-label="Remove place" title="Remove">&times;</button></td></tr>';
     });
     h += '</table></div>';
-    h += '<p class="sub" style="margin-top:16px">Time from landing or arriving until they are out at the car, and how early to drop them before leaving.</p><div style="overflow-x:auto"><table class="vt"><tr><th></th>' +
-      Object.keys(MODES).map(function(k){ return '<th>' + MODES[k] + '</th>'; }).join('') + '</tr>' +
-      '<tr><td>Out after arriving (min)</td>' + Object.keys(MODES).map(function(k){ return '<td><input data-x="exit" data-m="' + k + '" type="number" min="0" step="5" value="' + T.exit[k] + '"></td>'; }).join('') + '</tr>' +
-      '<tr><td>Drop before departure (min)</td>' + Object.keys(MODES).map(function(k){ return '<td><input data-x="early" data-m="' + k + '" type="number" min="0" step="5" value="' + T.early[k] + '"></td>'; }).join('') + '</tr></table></div>';
     h += '<div class="row"><button class="btn ghost" data-act="place-add">Add place</button><button class="btn" data-act="places-save">Done</button></div>';
-    openOv(h, true);
+    openOv(h);
   }
   function readPlaceTable(){
     Array.prototype.forEach.call(document.querySelectorAll('#ovModal tr[data-pid]'), function(tr){
-      var p = place(city, tr.getAttribute('data-pid')); if (!p) return;
-      Array.prototype.forEach.call(tr.querySelectorAll('[data-f]'), function(inp){
-        var f = inp.getAttribute('data-f');
-        p[f] = f === 'mins' ? Math.max(0, parseInt(inp.value, 10) || 0) : (f === 'name' ? (inp.value.trim() || 'Place') : inp.value);
-      });
-    });
-    Array.prototype.forEach.call(document.querySelectorAll('#ovModal input[data-x]'), function(inp){
-      var v = parseInt(inp.value, 10); if (v >= 0 && v < 600) T[inp.getAttribute('data-x')][inp.getAttribute('data-m')] = v;
+      var id = tr.getAttribute('data-pid'), inp = tr.querySelector('input[data-f=name]');
+      places(city).forEach(function(p){ if (p.id === id) p.name = inp.value.trim() || 'Place'; });
     });
   }
 
@@ -866,45 +929,47 @@
       if (a === 'theme') return toggleTheme();
       if (a === 'refresh') return refresh();
       if (!T) return;
-      if (a === 'city'){ city = el.getAttribute('data-c'); selTrip = null; selRun = null; render(); return; }
-      if (a === 'view'){ view = el.getAttribute('data-v'); selTrip = null; render(); return; }
+      if (a === 'city'){ city = el.getAttribute('data-c'); sel = null; selRun = null; render(); return; }
+      if (a === 'view'){ view = el.getAttribute('data-v'); sel = null; render(); return; }
       if (a === 'dday'){ dday = el.getAttribute('data-d'); selRun = null; render(); return; }
       if (a === 'blk'){ selRun = selRun === id ? null : id; render(); return; }
-      if (a === 'det'){ open[id] = !open[id]; render(); return; }
       if (a === 'new-run') return openPick(null);
+      if (a === 'stops'){ open[id] = !open[id]; render(); return; }
+      if (a === 'stop-new') return openStop(id);
+      if (a === 'stop-add') return addStop(el.getAttribute('data-place'));
+      if (a === 'stop-add-new'){ var nn = $('spName').value.trim(); if (!nn){ $('stopErr').textContent = 'Type the place.'; return; } return addStop(nn); }
+      if (a === 'stop-del'){ var sr = ride(id); change(function(){ sr.stops.splice(+el.getAttribute('data-i'), 1); }); return; }
+      if (a === 'stop-x'){
+        var xr = ride(id), xs = xr.stops[+el.getAttribute('data-i')], xk = el.getAttribute('data-k'), xid = el.getAttribute('data-x');
+        change(function(){ xs[xk] = xs[xk].filter(function(v){ return v !== xid; }); });
+        return;
+      }
+      if (a === 'stop-up' || a === 'stop-down'){ var si = +el.getAttribute('data-i'); return moveStop(id, si, si + (a === 'stop-up' ? -1 : 1)); }
       if (a === 'pick-ok') return pickOk();
-      if (a === 'fam') return openFam(el.getAttribute('data-g'), '', leg);
-      if (a === 'leg'){ leg = el.getAttribute('data-l'); selTrip = null; render(); return; }
-      if (a === 'edit-trip'){ var et = trip(id); return openFam(et.g, et.name, et.dir); }
-      if (a === 'fam-ok') return famOk();
-      if (a === 'leg-clear') return legClear(el.getAttribute('data-leg'));
+      if (a === 'last-yes' || a === 'last-no'){ var m = ovMode; closeOv(); addRider(m.g, m.ride, a === 'last-yes'); return; }
+      if (a === 'rider-ok') return riderOk();
+      if (a === 'rider-del') return riderDel();
       if (a === 'close') return closeOv();
-      if (a === 'del-run'){
-        var r = run(id);
-        change(function(){ T.runs = T.runs.filter(function(x){ return x.id !== id; }); });
-        if (r && r.trips.length) toast(plural(r.trips.length, 'trip', 'trips') + ' moved back to Needs a ride');
+      if (a === 'del-ride'){
+        var r = ride(id), n = r ? r.riders.length : 0;
+        if (n && !confirm('Remove this ride? ' + plural(n, 'family goes', 'families go') + ' back to Needs a ride.')) return;
+        change(function(){ T.rides = T.rides.filter(function(x){ return x.id !== id; }); });
         return;
       }
       if (a === 'vehicles') return openVehicles();
       if (a === 'veh-add'){ readVehicleTable(); T.vehicles.push({ id:nid('v'), city:city, type:'', plate:'', seats:0, driver:'', phone:'' }); openVehicles(); return; }
       if (a === 'veh-del'){
         readVehicleTable();
-        var n = T.runs.filter(function(x){ return x.veh === id; }).length;
-        if (n && !confirm('This vehicle has ' + plural(n, 'pickup', 'pickups') + '. Remove it? Those cards stay, with no vehicle.')) return;
+        var k = T.rides.filter(function(x){ return x.veh === id; }).length;
+        if (k && !confirm('This vehicle has ' + plural(k, 'ride', 'rides') + '. Remove it? Those cards stay, with no vehicle.')) return;
         T.vehicles = T.vehicles.filter(function(v){ return v.id !== id; });
-        T.runs.forEach(function(x){ if (x.veh === id) x.veh = ''; });
+        T.rides.forEach(function(x){ if (x.veh === id) x.veh = ''; });
         openVehicles(); return;
       }
       if (a === 'veh-save'){ readVehicleTable(); closeOv(); change(function(){}); return; }
       if (a === 'places') return openPlaces();
-      if (a === 'place-add'){ readPlaceTable(); T.places[city] = places(city).concat([{ id:nid('p'), name:'', kind:'train', mins:30 }]); openPlaces(); return; }
-      if (a === 'place-del'){
-        readPlaceTable();
-        var used = T.trips.filter(function(t){ return t.city === city && t.place === id; }).length;
-        if (used){ toast(plural(used, 'trip uses', 'trips use') + ' this place. Change them first.'); return; }
-        T.places[city] = places(city).filter(function(p){ return p.id !== id; });
-        openPlaces(); return;
-      }
+      if (a === 'place-add'){ readPlaceTable(); places(city).push({ id:nid('p'), name:'' }); T.places[city] = places(city); openPlaces(); return; }
+      if (a === 'place-del'){ readPlaceTable(); T.places[city] = places(city).filter(function(p){ return p.id !== id; }); openPlaces(); return; }
       if (a === 'places-save'){ readPlaceTable(); closeOv(); change(function(){}); return; }
       if (a === 'copy'){
         var v = veh(id), txt = schedText(v, dday).text;
@@ -916,50 +981,87 @@
       return;
     }
     if (!T || view !== 'time') return;
-    // mouse: click a family to edit its travel, drag it to move. touch: tap a family, then tap a pickup card or Needs a ride
-    var c2 = e.target.closest('.chip');
-    if (c2 && FINE){ var ct = trip(c2.getAttribute('data-trip')); selTrip = null; openFam(ct.g, ct.name, ct.dir); return; }
-    if (c2){ var tid = c2.getAttribute('data-trip'); selTrip = selTrip === tid ? null : tid; render(); if (selTrip && !FINE) toast('Now tap a pickup card'); return; }
+    // a family on a ride: open its details. a family on the left: pick it up, then click or tap a card (or drag with a mouse)
+    var rc = e.target.closest('[data-rider]');
+    if (rc){ sel = null; openRider(rc.getAttribute('data-rider')); return; }
+    var fc = e.target.closest('[data-fam]');
+    if (fc){ var gk = fc.getAttribute('data-fam'); sel = sel === gk ? null : gk; render(); if (sel) toast(FINE ? 'Now click a ride card, or drag the family onto it' : 'Now tap a ride card'); return; }
     var z = e.target.closest('.zone');
-    if (z && selTrip){ var s = selTrip; selTrip = null; moveTrip(s, z.getAttribute('data-zone')); render(); }
+    if (z && sel){ var s = sel; sel = null; render(); dropFam(s, z.getAttribute('data-zone')); }
   });
+  // the date and times on a card: save as they change, redraw once the field is left so typing is not cut off
+  var redraw = false;
   document.addEventListener('change', function(e){
-    var md = e.target.closest('select[data-mode]');
-    if (md){
-      var i = md.getAttribute('data-mode'), ps = places(city);
-      for (var k = 0; k < ps.length; k++){ if (ps[k].kind === md.value){ $('fPlace' + i).value = ps[k].id; break; } }
+    var rf = e.target.closest('input[data-rf]');
+    if (rf){
+      var r = ride(rf.getAttribute('data-id')), f = rf.getAttribute('data-rf'), v = rf.value;
+      if (r && (f === 'date' ? validDate(v) : validTime(v))){ r[f] = v; redraw = true; scheduleSave(); }
+      return;
+    }
+    var sa = e.target.closest('select[data-stopadd]');
+    if (sa){
+      var ar = ride(sa.getAttribute('data-ride')), ast = ar && ar.stops[+sa.getAttribute('data-stopadd')], v = sa.value.split(':');
+      var ax = ar && ar.riders.filter(function(x){ return x.id === v[1]; })[0];
+      if (ast && ax && (v[0] === 'pick' || v[0] === 'drop')) change(function(){
+        ast[v[0]].push(ax.id);
+        if (v[0] === 'pick') ax.from = ast.place; else ax.to = ast.place;
+      });
       return;
     }
     var s = e.target.closest('select[data-vs]');
     if (s){
-      var r = run(s.getAttribute('data-vs'));
-      if (s.value === '__new'){ openPick(r.id); render(); return; }
-      change(function(){ r.veh = s.value; });
+      var rd = ride(s.getAttribute('data-vs'));
+      if (s.value === '__new'){ openPick(rd.id); render(); return; }
+      change(function(){ rd.veh = s.value; });
       return;
     }
     if (e.target.name === 'vp') $('nvBox').classList.toggle('hidden', e.target.value !== '__new');
   });
+  document.addEventListener('focusout', function(e){
+    if (!e.target.closest || !e.target.closest('input[data-rf]')) return;
+    if (redraw){ redraw = false; render(); }
+    else if (!e.target.value) render();   // a cleared field shows its saved value again
+  });
   $('ov').addEventListener('click', function(e){ if (e.target === $('ov')) closeOv(); });
-  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('ov').classList.contains('hidden')) closeOv(); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && !$('ov').classList.contains('hidden')) closeOv();
+    if (e.key === 'Enter' && e.target.id === 'spName'){ var b = document.querySelector('[data-act="stop-add-new"]'); if (b) b.click(); }
+  });
   // drag and drop with a mouse
-  var dragId = null;
+  var drag = null;
   document.addEventListener('dragstart', function(e){
-    var c = e.target.closest && e.target.closest('.chip'); if (!c) return;
-    dragId = c.getAttribute('data-trip'); e.dataTransfer.setData('text/plain', dragId); e.dataTransfer.effectAllowed = 'move';
+    var li = e.target.closest && e.target.closest('li[data-stop]');
+    if (li && e.target.closest('select,button')){ e.preventDefault(); return; }
+    if (li){ drag = { stop:+li.getAttribute('data-stop'), ride:li.getAttribute('data-ride') }; e.dataTransfer.setData('text/plain', 'x'); e.dataTransfer.effectAllowed = 'move'; return; }
+    var c = e.target.closest && e.target.closest('[data-fam],[data-rider]'); if (!c) return;
+    drag = c.hasAttribute('data-fam') ? { fam:c.getAttribute('data-fam') } : { rider:c.getAttribute('data-rider') };
+    e.dataTransfer.setData('text/plain', 'x'); e.dataTransfer.effectAllowed = 'move';
   });
   document.addEventListener('dragover', function(e){
-    var z = e.target.closest && e.target.closest('.zone'); if (!z || !dragId) return;
+    if (drag && drag.ride){
+      var li = e.target.closest && e.target.closest('li[data-stop]');
+      Array.prototype.forEach.call(document.querySelectorAll('li.hot'), function(x){ if (x !== li) x.classList.remove('hot'); });
+      if (li && li.getAttribute('data-ride') === drag.ride){ e.preventDefault(); li.classList.add('hot'); }
+      return;
+    }
+    var z = e.target.closest && e.target.closest('.zone'); if (!z || !drag) return;
     e.preventDefault();
     Array.prototype.forEach.call(document.querySelectorAll('.zone.hot'), function(x){ if (x !== z) x.classList.remove('hot'); });
     z.classList.add('hot');
   });
   document.addEventListener('dragleave', function(e){ var z = e.target.closest && e.target.closest('.zone'); if (z && !z.contains(e.relatedTarget)) z.classList.remove('hot'); });
   document.addEventListener('drop', function(e){
-    var z = e.target.closest && e.target.closest('.zone'); if (!z || !dragId) return;
+    if (drag && drag.ride){
+      var li = e.target.closest && e.target.closest('li[data-stop]'), d0 = drag; drag = null;
+      if (li && li.getAttribute('data-ride') === d0.ride){ e.preventDefault(); moveStop(d0.ride, d0.stop, +li.getAttribute('data-stop')); }
+      return;
+    }
+    var z = e.target.closest && e.target.closest('.zone'); if (!z || !drag) return;
     e.preventDefault(); z.classList.remove('hot');
-    var id = dragId; dragId = null; moveTrip(id, z.getAttribute('data-zone'));
+    var d = drag, zone = z.getAttribute('data-zone'); drag = null; sel = null;
+    if (d.fam) dropFam(d.fam, zone); else dropRider(d.rider, zone);
   });
-  document.addEventListener('dragend', function(){ dragId = null; Array.prototype.forEach.call(document.querySelectorAll('.zone.hot'), function(x){ x.classList.remove('hot'); }); });
+  document.addEventListener('dragend', function(){ drag = null; Array.prototype.forEach.call(document.querySelectorAll('.zone.hot,li.hot'), function(x){ x.classList.remove('hot'); }); });
 
   // ---------- saving ----------
   // Travel lives inside the room plan in the Sheet, under "travel". This page changes only that part and sends
@@ -1027,7 +1129,7 @@
     adopt(rooms);
     T = parseTravel(raw && raw.travel);
     baseTravel = JSON.stringify((raw && raw.travel) || null);
-    dirty = false; conflict = null; saveErr = ''; selTrip = null; selRun = null;
+    dirty = false; conflict = null; saveErr = ''; sel = null; selRun = null;
     $('loading').classList.add('hidden'); $('content').classList.remove('hidden');
     render();
   }
@@ -1097,11 +1199,8 @@
   }
   function demoTravel(){
     function k(i){ return 'demo' + pad(String(i), 8); }
-    var t = freshTravel();   // places p1..p9
-    var P = { air:'p1', pj:'p2', bus:'p5', blr:'p6', hdp:'p7' };
-    function tr(id, ck, g, name, n, dir, mode, no, other, pl, date, time, exp){
-      return { id:id, city:ck, g:k(g), name:name, n:n, dir:dir, mode:mode, no:no, other:other, place:P[pl], date:date, time:time, exp:exp || '' };
-    }
+    function x(id, g, name, n, from, to, no, time, last){ return { id:id, g:k(g), name:name, n:n, from:from, to:to, no:no, time:time, last:!!last }; }
+    var t = freshTravel();
     t.seq = 60;
     t.vehicles = [
       { id:'v1', city:'patna', type:'Innova', plate:'BR01 AB 1234', seats:6, driver:'Ramesh', phone:'98350 12345' },
@@ -1109,26 +1208,20 @@
       { id:'v3', city:'patna', type:'Tempo Traveller', plate:'', seats:12, driver:'', phone:'' },
       { id:'v4', city:'pal', type:'Innova Crysta', plate:'AP02 CD 5678', seats:6, driver:'Naresh', phone:'94400 11223' }
     ];
-    t.trips = [
-      tr('t1', 'patna', 14, 'Sinha Family', 4, 'in', 'train', '12309 Rajdhani', 'New Delhi', 'pj', '2026-12-11', '07:30'),
-      tr('t2', 'patna', 2, 'The Sharma Family', 4, 'in', 'flight', 'AI 437', 'Delhi', 'air', '2026-12-11', '09:55', '10:35'),
-      tr('t3', 'patna', 1, 'Priya & Arjun', 2, 'in', 'flight', '6E 2134', 'Mumbai', 'air', '2026-12-11', '10:40'),
-      tr('t4', 'patna', 4, 'The Krishnamurthys', 3, 'in', 'flight', 'IX 1012', 'Bengaluru', 'air', '2026-12-11', '14:20'),
-      tr('t5', 'patna', 17, 'College friends', 6, 'in', 'train', '12352', 'Ranchi', 'pj', '2026-12-11', '16:05'),
-      tr('t6', 'patna', 18, 'Suresh Mama', 2, 'in', 'bus', 'Volvo', 'Gaya', 'bus', '2026-12-11', '18:00'),
-      tr('t7', 'patna', 2, 'The Sharma Family', 4, 'out', 'flight', '6E 512', 'Delhi', 'air', '2026-12-13', '11:30'),
-      tr('t8', 'patna', 1, 'Priya & Arjun', 2, 'out', 'flight', '6E 2135', 'Mumbai', 'air', '2026-12-13', '13:10'),
-      tr('t9', 'patna', 14, 'Sinha Family', 4, 'out', 'train', '12310 Rajdhani', 'New Delhi', 'pj', '2026-12-13', '19:45'),
-      tr('t10', 'pal', 12, 'The Reddys', 4, 'in', 'flight', '6E 6237', 'Hyderabad', 'blr', '2026-12-17', '08:15'),
-      tr('t11', 'pal', 6, 'Prof. Iyer', 2, 'in', 'train', '12785', 'Kacheguda', 'hdp', '2026-12-17', '06:40')
+    t.rides = [
+      { id:'r1', city:'patna', veh:'v1', date:'2026-12-11', start:'07:15', end:'08:15', riders:[ x('x1', 14, 'Sinha Family', 4, 'Patna Junction', 'Venue', '12309 Rajdhani', '07:30') ] },
+      { id:'r2', city:'patna', veh:'v1', date:'2026-12-11', start:'10:00', end:'11:45', riders:[
+        x('x2', 2, 'The Sharma Family', 4, 'Patna Airport', 'Venue', 'AI 437', '10:35'), x('x3', 1, 'Priya & Arjun', 2, 'Patna Airport', 'Venue', '6E 2134', '10:40') ] },
+      { id:'r3', city:'patna', veh:'v2', date:'2026-12-11', start:'14:15', end:'15:30', riders:[ x('x4', 4, 'The Krishnamurthys', 3, 'Patna Airport', 'Venue', 'IX 1012', '14:20') ] },
+      { id:'r4', city:'patna', veh:'v1', date:'2026-12-13', start:'09:00', end:'10:15', riders:[ x('x5', 2, 'The Sharma Family', 4, 'Venue', 'Patna Airport', '6E 512', '09:00', 1) ] },
+      { id:'r6', city:'patna', veh:'v3', date:'2026-12-13', start:'12:00', end:'14:00', riders:[
+        x('x7', 14, 'Sinha Family', 4, 'Venue', 'Patna Junction', '', '12:00'), x('x8', 9, 'Old Roommates', 4, 'Patna Airport', 'Venue', '6E 731', '12:50'),
+        x('x9', 8, 'The Guptas', 5, 'Venue', 'Patna Airport', '6E 2201', '12:00', 1) ],
+        stops:[ { id:'s1', place:'Venue', pick:['x7', 'x9'], drop:[] }, { id:'s2', place:'Patna Airport', pick:['x8'], drop:['x9'] },
+                { id:'s3', place:'Patna Junction', pick:[], drop:['x7'] }, { id:'s4', place:'Venue', pick:[], drop:['x8'] } ] },
+      { id:'r5', city:'pal', veh:'v4', date:'2026-12-17', start:'05:45', end:'08:45', riders:[ x('x6', 12, 'The Reddys', 4, 'Bengaluru Airport', 'Venue', '6E 6237', '08:15') ] }
     ];
-    t.runs = [
-      { id:'r1', city:'patna', veh:'v1', trips:['t1'] },
-      { id:'r2', city:'patna', veh:'v1', trips:['t2','t3'] },
-      { id:'r3', city:'patna', veh:'v2', trips:['t4'] },
-      { id:'r4', city:'patna', veh:'v1', trips:['t7'] },
-      { id:'r5', city:'pal', veh:'v4', trips:['t10'] }
-    ];
+    t.self.patna = [k(10)];
     return t;
   }
 
