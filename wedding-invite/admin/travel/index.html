@@ -113,7 +113,8 @@
   .run-h .pl{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:22px;color:var(--accent-ink)}
   .run-t{font-size:13.5px;color:var(--ink-soft)}
   .run-tm{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:8px;font-size:13px;color:var(--ink-soft)}
-  .run-tm label{display:flex;align-items:center;gap:6px}
+  .run-tm .tm{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .run-tm .tl2{min-width:52px}
   .run-tm input{padding:4px 8px;border-radius:9px;border:1px solid var(--gold-soft);background:var(--surface);font:14px 'Mukta',sans-serif;color:var(--ink);height:34px}
   .stops{margin:6px 0 0;padding:0;list-style:none;counter-reset:st}
   .stops li{display:flex;align-items:flex-start;gap:8px;padding:7px 8px;border:1px solid var(--gold-soft);border-radius:10px;margin-bottom:6px;background:var(--bg);counter-increment:st}
@@ -344,8 +345,8 @@
 
   // ---------- the travel plan ----------
   // vehicles: {id, city, type, plate, seats, driver, phone}, all but id and city optional
-  // rides:    one trip of one vehicle: {id, city, veh, date, start, end, riders:[...], stops:[...]}
-  //           start is when the driver picks up, end is when the driver drops off.
+  // rides:    one trip of one vehicle: {id, city, veh, date, start, endDate, end, riders:[...], stops:[...]}
+  //           the driver picks up at date + start and drops off at endDate + end.
   // stops:    the places the driver goes, in order, made by hand: {id, place, pick:[rider ids], drop:[rider ids]}
   // riders:   one family on a ride: {id, g (guest key or ''), name, n, from, to, no (flight, train or bus number), time, last}
   //           last marks the family's last ride. Until a family has one, they stay in Needs a ride.
@@ -366,6 +367,11 @@
     return { id:str(x.id), g:str(x.g), name:str(x.name) || 'Guest', n:Math.max(1, parseInt(x.n, 10) || 1), from:str(x.from), to:str(x.to),
              no:str(x.no), time:validTime(x.time) ? x.time : '', last:!!x.last };
   }
+  // saved before rides had a drop-off date: a drop-off earlier than the pickup meant the next day
+  function endDateOf(r){
+    if (validDate(r.endDate) && r.endDate >= r.date) return r.endDate;
+    return validTime(r.start) && validTime(r.end) && r.end <= r.start ? isoOf(dayNum(r.date) + 1) : r.date;
+  }
   function parseTravel(o){
     var t = freshTravel();
     if (!o || typeof o !== 'object') return t;
@@ -379,7 +385,7 @@
     });
     if (Array.isArray(o.rides)) t.rides = o.rides.filter(function(r){ return validDate(r.date); }).map(function(r){
       return { id:str(r.id), city:cityKey(r.city), veh:str(r.veh), date:r.date, start:validTime(r.start) ? r.start : '10:00',
-               end:validTime(r.end) ? r.end : '11:00', riders:(Array.isArray(r.riders) ? r.riders : []).map(parseRider),
+               end:validTime(r.end) ? r.end : '11:00', endDate:endDateOf(r), riders:(Array.isArray(r.riders) ? r.riders : []).map(parseRider),
                stops:(Array.isArray(r.stops) ? r.stops : []).filter(function(x){ return x && typeof x === 'object'; }).map(function(x){
                  return { id:str(x.id), place:str(x.place) || 'Stop', pick:(Array.isArray(x.pick) ? x.pick : []).map(str), drop:(Array.isArray(x.drop) ? x.drop : []).map(str) };
                }) };
@@ -438,7 +444,10 @@
   function done(gk, ck){ return T.rides.some(function(r){ return r.city === ck && r.riders.some(function(x){ return x.g === gk && x.last; }); }); }
   function waiting(ck){ var s = selfList(ck); return cityGuests(ck).filter(function(k){ return s.indexOf(k) < 0 && !done(k, ck); }); }
   // a ride's span in absolute minutes; a drop-off earlier than the pickup is taken as the next day
-  function span(r){ var s = abs(r.date, r.start), e = abs(r.date, r.end); if (e <= s) e += 1440; return { s:s, e:e }; }
+  function span(r){ var s = abs(r.date, r.start), e = abs(r.endDate, r.end); return { s:s, e:Math.max(e, s) }; }
+  function badEnd(r){ return abs(r.endDate, r.end) < abs(r.date, r.start); }
+  // the drop-off time, with its date when it is not the pickup date
+  function endText(r){ return clock24(r.end) + (r.endDate !== r.date ? ' (' + fmtDay(r.endDate) + ')' : ''); }
   function clashOf(r){
     if (!r.veh) return null;
     var me = span(r);
@@ -452,7 +461,7 @@
   }
   function busyText(vid){
     var spans = T.rides.filter(function(r){ return r.veh === vid; }).sort(byTime)
-      .map(function(r){ return fmtDay(r.date) + ' ' + clock24(r.start) + ' to ' + clock24(r.end); });
+      .map(function(r){ return fmtDay(r.date) + ' ' + clock24(r.start) + ' to ' + endText(r); });
     return spans.length ? 'Busy ' + spans.join('; ') : 'Free, no rides yet';
   }
   function uniq(a){ return a.filter(function(x, i){ return a.indexOf(x) === i; }); }
@@ -615,9 +624,11 @@
     var v = veh(r.veh), cap = v && v.seats ? v.seats : 0, p = people(r), pk = peak(r), over = cap && pk > cap, cl = clashOf(r);
     var h = '<div class="run' + (over ? ' over' : '') + '" id="ride-' + r.id + '">';
     h += '<div class="run-h"><span class="pl">' + esc(route(r)) + '</span></div>';
-    h += '<div class="run-tm"><label>Date <input type="date" data-rf="date" data-id="' + r.id + '" value="' + r.date + '"></label>' +
-      '<label>Pickup <input type="time" data-rf="start" data-id="' + r.id + '" value="' + r.start + '"></label>' +
-      '<label>Drop-off <input type="time" data-rf="end" data-id="' + r.id + '" value="' + r.end + '"></label></div>';
+    h += '<div class="run-tm"><span class="tm"><span class="tl2">Pickup</span><input type="date" data-rf="date" data-id="' + r.id + '" value="' + r.date + '" aria-label="Pickup date">' +
+      '<input type="time" data-rf="start" data-id="' + r.id + '" value="' + r.start + '" aria-label="Pickup time"></span>' +
+      '<span class="tm"><span class="tl2">Drop-off</span><input type="date" data-rf="endDate" data-id="' + r.id + '" value="' + r.endDate + '" aria-label="Drop-off date">' +
+      '<input type="time" data-rf="end" data-id="' + r.id + '" value="' + r.end + '" aria-label="Drop-off time"></span></div>' +
+      (badEnd(r) ? '<div class="warn" style="margin-top:6px">The drop-off is before the pickup.</div>' : '');
     h += '<div class="run-v">' + vehSelect(r) +
       '<span class="seats' + (over ? ' over' : '') + '">' + (cap ? pk + ' of ' + cap + ' seats' : plural(pk, 'person', 'people')) + (pk < p ? ' at most, ' + p + ' in all' : '') + '</span>' +
       (cl ? '<span class="warn">Same vehicle has another ride then (' + fmtDay(cl.date) + ', ' + clock24(cl.start) + ')</span>' : '') +
@@ -658,7 +669,7 @@
     var lines = [fmtDow(date) + (v.type ? ', ' + v.type : '') + (v.plate ? ' ' + v.plate : '')];
     rs.forEach(function(r){
       lines.push('');
-      lines.push(clock24(r.start) + ' to ' + clock24(r.end) + ': ' + route(r));
+      lines.push(clock24(r.start) + ' to ' + endText(r) + ': ' + route(r));
       var st = stopsOf(r);
       if (!st.length){ r.riders.forEach(function(x){ lines.push(riderText(x)); }); return; }
       st.forEach(function(x, i){
@@ -684,7 +695,7 @@
     if (!r.riders.length) h += '<div class="who muted">No families on this ride yet.</div>';
     var st = stopsOf(r);
     if (st.length) h += stopsView(st);
-    return h + '<div class="sum">Pickup ' + clock24(r.start) + ', drop-off ' + clock24(r.end) + '.</div></div>';
+    return h + '<div class="sum">Pickup ' + clock24(r.start) + ', drop-off ' + endText(r) + '.</div></div>';
   }
   function renderDriver(){
     var rs = cityRides();
@@ -715,7 +726,7 @@
         '</div><div class="lane">' + hrs + mineR.map(function(r){
           var s = span(r);
           return '<div class="blk in' + (selRun === r.id ? ' sel' : '') + (clashOf(r) ? ' clash' : '') + '" data-act="blk" data-id="' + r.id + '" style="left:' + pc(s.s) + ';width:calc(' + pc(s.e) + ' - ' + pc(s.s) + ')" title="' +
-            esc(route(r) + ', ' + clock24(r.start) + ' to ' + clock24(r.end)) + '">' +
+            esc(route(r) + ', ' + clock24(r.start) + ' to ' + endText(r)) + '">' +
             esc(route(r)) + '<br>' + clock24(r.start) + ', ' + plural(people(r), 'person', 'people') + '</div>';
         }).join('') + (mineR.length ? '' : '<div class="empty" style="padding:14px 10px">Free all day</div>') + '</div>';
     });
@@ -816,8 +827,9 @@
     });
     h += '<label class="opt"><input type="radio" name="vp" value="__new"' + (vs.length ? '' : ' checked') + '><span><b>+ Add new vehicle</b></span></label>';
     h += '<div id="nvBox"' + (vs.length ? ' class="hidden"' : '') + '>' + vehFields() + '</div>';
-    if (!rideId) h += '<label class="l" for="nrDate">Date</label><input id="nrDate" type="date" value="' + defDate() + '">' +
-      '<div class="g2"><div><label class="l" for="nrStart">Pickup time</label><input id="nrStart" type="time" value="10:00"></div>' +
+    if (!rideId) h += '<div class="g2"><div><label class="l" for="nrDate">Pickup date</label><input id="nrDate" type="date" value="' + defDate() + '"></div>' +
+      '<div><label class="l" for="nrStart">Pickup time</label><input id="nrStart" type="time" value="10:00"></div>' +
+      '<div><label class="l" for="nrEndDate">Drop-off date</label><input id="nrEndDate" type="date" value="' + defDate() + '"></div>' +
       '<div><label class="l" for="nrEnd">Drop-off time</label><input id="nrEnd" type="time" value="11:00"></div></div>';
     h += '<div class="err" id="pickErr"></div><div class="row"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="pick-ok">' + (rideId ? 'Use this vehicle' : 'Create ride') + '</button></div>';
     openOv(h);
@@ -828,14 +840,15 @@
     if (!c){ err('Pick a vehicle or add a new one.'); return; }
     var m = ovMode, vid = c.value, nv = vid === '__new' ? readVeh() : null, nr = null;
     if (!m.ride){
-      nr = { date:$('nrDate').value, start:$('nrStart').value, end:$('nrEnd').value };
-      if (!validDate(nr.date)){ err('Enter the date.'); return; }
+      nr = { date:$('nrDate').value, start:$('nrStart').value, endDate:$('nrEndDate').value, end:$('nrEnd').value };
+      if (!validDate(nr.date) || !validDate(nr.endDate)){ err('Enter the pickup and drop-off dates.'); return; }
       if (!validTime(nr.start) || !validTime(nr.end)){ err('Enter the pickup and drop-off times.'); return; }
+      if (badEnd(nr)){ err('The drop-off is before the pickup.'); return; }
     }
     change(function(){
       if (nv){ T.vehicles.push(nv); vid = nv.id; }
       if (m.ride){ var r = ride(m.ride); if (r) r.veh = vid; }
-      else T.rides.push({ id:nid('r'), city:city, veh:vid, date:nr.date, start:nr.start, end:nr.end, riders:[], stops:[] });
+      else T.rides.push({ id:nid('r'), city:city, veh:vid, date:nr.date, start:nr.start, endDate:nr.endDate, end:nr.end, riders:[], stops:[] });
     });
     closeOv();
     if (!m.ride) toast(FINE ? 'Ride added. Drag families onto it.' : 'Ride added. Tap a family, then tap the card.');
@@ -846,7 +859,7 @@
     var f = riderOf(xid); if (!f) return;
     var x = f.x, r = f.r;
     ovMode = { kind:'rider', id:xid };
-    var h = '<h3>' + esc(gname(x)) + '</h3><p class="sub">' + esc(vname(veh(r.veh))) + ', ' + fmtDow(r.date) + '. Ride pickup ' + clock24(r.start) + ', drop-off ' + clock24(r.end) + '.</p>';
+    var h = '<h3>' + esc(gname(x)) + '</h3><p class="sub">' + esc(vname(veh(r.veh))) + ', ' + fmtDow(r.date) + '. Ride pickup ' + clock24(r.start) + ', drop-off ' + endText(r) + '.</p>';
     h += '<datalist id="plList">' + [VENUE].concat(places(city).map(function(p){ return p.name; })).map(function(n){ return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>';
     h += '<div class="g2">' +
       '<div><label class="l" for="xFrom">Pickup location</label><input id="xFrom" list="plList" placeholder="Patna Airport" value="' + esc(x.from) + '"></div>' +
@@ -995,7 +1008,10 @@
     var rf = e.target.closest('input[data-rf]');
     if (rf){
       var r = ride(rf.getAttribute('data-id')), f = rf.getAttribute('data-rf'), v = rf.value;
-      if (r && (f === 'date' ? validDate(v) : validTime(v))){ r[f] = v; redraw = true; scheduleSave(); }
+      if (r && (f === 'date' || f === 'endDate' ? validDate(v) : validTime(v))){
+        if (f === 'date' && (r.endDate === r.date || r.endDate < v)) r.endDate = v;
+        r[f] = v; redraw = true; scheduleSave();
+      }
       return;
     }
     var sa = e.target.closest('select[data-stopadd]');
@@ -1015,6 +1031,7 @@
       change(function(){ rd.veh = s.value; });
       return;
     }
+    if (e.target.id === 'nrDate' && validDate(e.target.value) && $('nrEndDate').value < e.target.value) $('nrEndDate').value = e.target.value;
     if (e.target.name === 'vp') $('nvBox').classList.toggle('hidden', e.target.value !== '__new');
   });
   document.addEventListener('focusout', function(e){
