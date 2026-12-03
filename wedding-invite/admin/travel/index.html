@@ -114,6 +114,9 @@
   .dir.out{background:var(--drop);color:var(--drop-ink)}
   .nochip{display:inline-block;font-size:12.5px;border:1px dashed var(--gold);border-radius:999px;padding:3px 10px;margin:0 6px 6px 0;cursor:pointer;background:transparent;color:var(--ink);font-family:inherit}
   .nochip:hover{background:var(--halo)}
+  .selfz{border:1.5px dashed var(--gold-soft);border-radius:12px;padding:6px;min-height:44px}
+  .leg{border-top:1px solid var(--gold-pale);margin-top:14px;padding-top:12px}
+  .leg-h{display:flex;align-items:center;gap:8px}
 
   .run{background:var(--surface);border:1px solid var(--gold-soft);border-radius:16px;padding:12px 14px;margin-bottom:12px;box-shadow:0 22px 50px -44px rgba(74,27,34,.6)}
   .run.over{border-color:var(--no)}
@@ -228,7 +231,6 @@
             <button data-act="view" data-v="time">By time</button>
             <button data-act="view" data-v="driver">By driver</button>
           </div>
-          <button class="btn ghost" data-act="add-trip">Add travel</button>
           <button class="btn" data-act="new-run">New pickup</button>
         </div>
       </div>
@@ -461,7 +463,7 @@
   function render(){
     if (!T) return;
     $('cityTabs').innerHTML = CITIES.map(function(c){
-      var n = T.trips.filter(function(t){ return t.city === c.key && !runOf(t.id); }).length;
+      var n = T.trips.filter(function(t){ return t.city === c.key && !t.self && !runOf(t.id); }).length;
       return '<button class="filter' + (c.key === city ? ' active' : '') + '" role="tab" data-act="city" data-c="' + c.key + '">' + esc(c.label) +
         (n ? '<span class="cnt" title="Still need a ride">' + n + '</span>' : '') + '</button>';
     }).join('');
@@ -475,7 +477,7 @@
     return '<div class="chip ' + sideCls(t.g) + (selTrip === t.id ? ' sel' : '') + '" data-trip="' + t.id + '"' + (FINE ? ' draggable="true"' : '') + '>' +
       '<div class="tx"><div><span class="dir ' + t.dir + '">' + (t.dir === 'in' ? 'Arriving' : 'Leaving') + '</span><span class="nm">' + esc(g ? g.name : t.name) + '</span> <span class="ct">· ' + t.n + '</span></div>' +
       '<div class="dt">' + placeName(t.city, t.place) + '. ' + tripLine(t) + '</div></div>' +
-      '<button class="ed" data-act="edit-trip" data-id="' + t.id + '" aria-label="Edit travel" title="Edit">&#9998;</button></div>';
+      (FINE ? '' : '<button class="ed" data-act="edit-trip" data-id="' + t.id + '" aria-label="Edit travel" title="Edit">&#9998;</button>') + '</div>';
   }
   function vehSelect(r){
     var vs = cityVehicles();
@@ -527,7 +529,7 @@
   }
   function renderTime(){
     var mine = T.trips.filter(function(t){ return t.city === city; });
-    var waiting = mine.filter(function(t){ return !runOf(t.id); }).sort(function(a, b){ return abs(a.date, eff(a)) - abs(b.date, eff(b)); });
+    var waiting = mine.filter(function(t){ return !t.self && !runOf(t.id); }).sort(function(a, b){ return abs(a.date, eff(a)) - abs(b.date, eff(b)); });
     var h = '<div class="board"><div class="pool zone" data-zone="">';
     h += '<div class="pool-h">Needs a ride <span>' + plural(waiting.length, 'trip', 'trips') + '</span></div>';
     var lastDay = '';
@@ -535,14 +537,18 @@
       if (t.date !== lastDay){ h += '<div class="day-h">' + fmtDow(t.date) + '</div>'; lastDay = t.date; }
       h += chip(t);
     });
-    if (!waiting.length) h += '<div class="empty">' + (mine.length ? 'Everyone has a ride.' : 'No travel added yet. Use Add travel.') + '</div>';
+    if (!waiting.length) h += '<div class="empty">' + (mine.length ? 'Everyone has a ride.' : 'No travel added yet. Click a name below to add it.') + '</div>';
+    var selfs = mine.filter(function(t){ return t.self; }).sort(function(a, b){ return abs(a.date, eff(a)) - abs(b.date, eff(b)); });
+    h += '<div class="pool-h" style="margin-top:18px">Vehicle not required <span>' + plural(selfs.length, 'trip', 'trips') + '</span></div>';
+    h += '<div class="zone selfz" data-zone="__self">' + (selfs.map(chip).join('') || '<div class="empty">' + (FINE ? 'Drag a family here if they have their own ride' : 'Tap a family, then tap here if they have their own ride') + '</div>') + '</div>';
     var withTrips = {};
     mine.forEach(function(t){ if (t.g) withTrips[t.g] = 1; });
     var none = cityGuests(city).filter(function(k){ return !withTrips[k]; });
     if (none.length){
       h += '<div class="pool-h" style="margin-top:18px">No travel details yet <span>' + none.length + '</span></div>';
-      h += none.map(function(k){ return '<button class="nochip" data-act="add-trip" data-g="' + esc(k) + '">' + esc(G[k].name) + '</button>'; }).join('');
+      h += none.map(function(k){ return '<button class="nochip" data-act="fam" data-g="' + esc(k) + '">' + esc(G[k].name) + '</button>'; }).join('');
     }
+    h += '<button class="nochip" data-act="fam" data-g="" style="margin-top:' + (none.length ? 4 : 18) + 'px">+ Someone not on the guest list</button>';
     h += '</div><div>';
     var rs = cityRuns(), empty = rs.filter(function(r){ return !info(r); }), full = rs.filter(function(r){ return info(r); });
     full.sort(function(a, b){ return info(a).start - info(b).start; });
@@ -644,9 +650,10 @@
   function moveTrip(tid, zone){
     var t = trip(tid); if (!t) return;
     var cur = runOf(tid);
-    if (zone === ''){
-      if (!cur) return;
-      change(function(){ cur.trips.splice(cur.trips.indexOf(tid), 1); });
+    if (zone === '' || zone === '__self'){
+      var self = zone === '__self';
+      if (!cur && !!t.self === self) return;
+      change(function(){ if (cur) cur.trips.splice(cur.trips.indexOf(tid), 1); if (self) t.self = true; else delete t.self; });
       return;
     }
     var r = run(zone); if (!r || r === cur) return;
@@ -654,6 +661,7 @@
     if (why){ toast(why); return; }
     change(function(){
       if (cur) cur.trips.splice(cur.trips.indexOf(tid), 1);
+      delete t.self;
       r.trips.push(tid);
     });
   }
@@ -701,68 +709,87 @@
     if (!m.run) toast(FINE ? 'Pickup added at the top. Drag families onto it.' : 'Pickup added at the top. Tap a family, then tap the card.');
   }
 
-  function openTrip(tid, gk){
-    var t = tid ? trip(tid) : null;
-    ovMode = { kind:'trip', id:tid };
-    var gs = cityGuests(city), ps = places(city);
-    var g0 = t ? t.g : (gk || '');
-    var h = '<h3>' + (t ? 'Edit travel' : 'Add travel') + '</h3><p class="sub">One arrival or departure for one family in ' + esc(cdef(city).label) + '.</p>';
-    h += '<label class="l" for="ftG">Family</label><select id="ftG"><option value="">Someone not on the list…</option>' +
-      gs.map(function(k){ return '<option value="' + esc(k) + '"' + (k === g0 ? ' selected' : '') + '>' + esc(G[k].name) + ' (' + G[k].n + ')</option>'; }).join('') +
-      (t && t.g && !G[t.g] ? '<option value="' + esc(t.g) + '" selected>' + esc(t.name) + '</option>' : '') + '</select>';
-    h += '<div id="ftNameBox"' + (g0 ? ' class="hidden"' : '') + '><label class="l" for="ftName">Name</label><input id="ftName" value="' + esc(t && !t.g ? t.name : '') + '"></div>';
-    var dir = t ? t.dir : 'in', mode = t ? t.mode : 'flight';
-    h += '<div class="g2"><div><label class="l" for="ftDir">Arriving or leaving</label><select id="ftDir"><option value="in"' + (dir === 'in' ? ' selected' : '') + '>Arriving</option><option value="out"' + (dir === 'out' ? ' selected' : '') + '>Leaving</option></select></div>' +
-      '<div><label class="l" for="ftN">People</label><input id="ftN" type="number" min="1" max="60" step="1" value="' + (t ? t.n : (g0 && G[g0] ? G[g0].n : 1)) + '"></div>' +
-      '<div><label class="l" for="ftMode">By</label><select id="ftMode">' + Object.keys(MODES).map(function(k){ return '<option value="' + k + '"' + (k === mode ? ' selected' : '') + '>' + MODES[k] + '</option>'; }).join('') + '</select></div>' +
-      '<div><label class="l" for="ftNo">Flight, train or bus number</label><input id="ftNo" placeholder="AI 437" value="' + esc(t ? t.no : '') + '"></div>' +
-      '<div><label class="l" for="ftOther" id="ftOtherL">' + (dir === 'in' ? 'Coming from' : 'Going to') + '</label><input id="ftOther" placeholder="Delhi" value="' + esc(t ? t.other : '') + '"></div>' +
-      '<div><label class="l" for="ftPlace">Airport or station</label><select id="ftPlace">' + ps.map(function(p){
+  // One dialog per family: its arrival and its departure in this city. A part left empty is not saved.
+  function famTrips(gk, name){
+    return T.trips.filter(function(t){ return t.city === city && (gk ? t.g === gk : !t.g && t.name === name); })
+      .sort(function(a, b){ return (a.dir === b.dir ? 0 : a.dir === 'in' ? -1 : 1) || abs(a.date, a.time) - abs(b.date, b.time); });
+  }
+  function legHtml(i, t, dir, n0){
+    var ps = places(city), mode = t ? t.mode : 'flight', o = dir === 'in';
+    return '<div class="leg" data-leg="' + i + '" data-dir="' + dir + '" data-id="' + (t ? t.id : '') + '">' +
+      '<div class="leg-h"><span class="dir ' + dir + '">' + (o ? 'Arriving' : 'Leaving') + '</span><span class="sp1"></span>' +
+      '<button class="pill" data-act="leg-clear" data-leg="' + i + '">Clear</button></div><div class="g2">' +
+      '<div><label class="l" for="fN' + i + '">People</label><input id="fN' + i + '" type="number" min="1" max="60" step="1" value="' + (t ? t.n : n0) + '"></div>' +
+      '<div><label class="l" for="fMode' + i + '">By</label><select id="fMode' + i + '" data-mode="' + i + '">' + Object.keys(MODES).map(function(k){ return '<option value="' + k + '"' + (k === mode ? ' selected' : '') + '>' + MODES[k] + '</option>'; }).join('') + '</select></div>' +
+      '<div><label class="l" for="fNo' + i + '">Flight, train or bus number</label><input id="fNo' + i + '" placeholder="AI 437" value="' + esc(t ? t.no : '') + '"></div>' +
+      '<div><label class="l" for="fOther' + i + '">' + (o ? 'Coming from' : 'Going to') + '</label><input id="fOther' + i + '" placeholder="Delhi" value="' + esc(t ? t.other : '') + '"></div>' +
+      '<div><label class="l" for="fPlace' + i + '">Airport or station</label><select id="fPlace' + i + '">' + ps.map(function(p){
         var on = t ? p.id === t.place : p.kind === mode && !ps.slice(0, ps.indexOf(p)).some(function(q){ return q.kind === mode; });
         return '<option value="' + p.id + '"' + (on ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '</select></div>' +
-      '<div><label class="l" for="ftDate">Date</label><input id="ftDate" type="date" value="' + (t ? t.date : '') + '"></div>' +
-      '<div><label class="l" for="ftTime" id="ftTimeL">' + (dir === 'in' ? 'Arrives at' : 'Departs at') + ' (timetable)</label><input id="ftTime" type="time" value="' + (t ? t.time : '') + '"></div>' +
-      '<div><label class="l" for="ftExp">Now expected at</label><input id="ftExp" type="time" value="' + (t ? t.exp : '') + '"></div>' +
-      '<div style="align-self:end;padding-bottom:10px">' + (t && t.no ? '<a href="' + statusUrl(t) + '" target="_blank" rel="noopener">Check live status</a>' : '<span class="muted" style="font-size:13px">Fill this only if it is late or early.</span>') + '</div></div>';
-    h += '<div class="err" id="tripErr"></div><div class="row">' + (t ? '<button class="btn ghost" data-act="del-trip">Delete</button>' : '') +
-      '<button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="trip-ok">Save</button></div>';
-    openOv(h, true);
-    $('ftG').onchange = function(){ var k = this.value; $('ftNameBox').classList.toggle('hidden', !!k); if (k && G[k]) $('ftN').value = G[k].n; };
-    $('ftDir').onchange = function(){ var o = this.value === 'in'; $('ftOtherL').textContent = o ? 'Coming from' : 'Going to'; $('ftTimeL').textContent = (o ? 'Arrives at' : 'Departs at') + ' (timetable)'; };
-    $('ftMode').onchange = function(){ var m = this.value; for (var i = 0; i < ps.length; i++){ if (ps[i].kind === m){ $('ftPlace').value = ps[i].id; break; } } };
+      '<div><label class="l" for="fDate' + i + '">Date</label><input id="fDate' + i + '" type="date" value="' + (t ? t.date : '') + '"></div>' +
+      '<div><label class="l" for="fTime' + i + '">' + (o ? 'Arrives at' : 'Departs at') + ' (timetable)</label><input id="fTime' + i + '" type="time" value="' + (t ? t.time : '') + '"></div>' +
+      '<div><label class="l" for="fExp' + i + '">Now expected at</label><input id="fExp' + i + '" type="time" value="' + (t ? t.exp : '') + '"></div>' +
+      '<div style="align-self:end;padding-bottom:10px">' + (t && t.no ? '<a href="' + statusUrl(t) + '" target="_blank" rel="noopener">Check live status</a>' : '<span class="muted" style="font-size:13px">Fill this only if it is late or early.</span>') + '</div>' +
+      '</div></div>';
   }
-  function tripOk(){
+  function openFam(gk, name){
+    var g = gk && G[gk], ts = famTrips(gk, name);
+    if (gk && !g && ts.length) name = ts[0].name;
+    ovMode = { kind:'fam', g:gk, name:name };
+    var legs = ts.map(function(t){ return { t:t, dir:t.dir }; });
+    if (!ts.some(function(t){ return t.dir === 'in'; })) legs.unshift({ t:null, dir:'in' });
+    if (!ts.some(function(t){ return t.dir === 'out'; })) legs.push({ t:null, dir:'out' });
+    var n0 = g ? g.n : 1;
+    var h = '<h3>' + (g ? esc(g.name) + ' <span class="muted" style="font-weight:400">(' + g.n + ')</span>' : (name ? esc(name) : 'Someone not on the guest list')) + '</h3>' +
+      '<p class="sub">Arrival and departure in ' + esc(cdef(city).label) + '. Leave a part empty if you do not know it yet.</p>';
+    if (!gk) h += '<label class="l" for="fName">Name</label><input id="fName" value="' + esc(name || '') + '">';
+    h += legs.map(function(l, i){ return legHtml(i, l.t, l.dir, n0); }).join('');
+    h += '<div class="err" id="tripErr"></div><div class="row"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="fam-ok">Save</button></div>';
+    openOv(h, true);
+  }
+  function legClear(i){
+    ['fNo', 'fOther', 'fDate', 'fTime', 'fExp'].forEach(function(f){ $(f + i).value = ''; });
+  }
+  function famOk(){
     var err = function(s){ $('tripErr').textContent = s; };
-    var gk = $('ftG').value, name = gk ? (G[gk] ? G[gk].name : (trip(ovMode.id) || {}).name) : $('ftName').value.trim();
-    if (!name){ err('Pick a family or type a name.'); return; }
-    if (!$('ftPlace').value){ err('Add an airport or station under Places first.'); return; }
-    if (!validDate($('ftDate').value)){ err('Enter the date.'); return; }
-    if (!validTime($('ftTime').value)){ err('Enter the time from the ticket.'); return; }
-    var exp = $('ftExp').value;
-    if (exp && !validTime(exp)){ err('That expected time is not valid.'); return; }
-    var o = { city:city, g:gk, name:name, n:Math.max(1, parseInt($('ftN').value, 10) || 1), dir:$('ftDir').value, mode:$('ftMode').value,
-              no:$('ftNo').value.trim(), other:$('ftOther').value.trim(), place:$('ftPlace').value, date:$('ftDate').value, time:$('ftTime').value, exp:exp };
-    var id = ovMode.id, moved = false;
+    var gk = ovMode.g, name = gk ? (G[gk] ? G[gk].name : ovMode.name) : $('fName').value.trim();
+    if (!name){ err('Type a name.'); return; }
+    var keep = [], drop = [], bad = '';
+    Array.prototype.forEach.call(document.querySelectorAll('#ovModal .leg'), function(el){
+      if (bad) return;
+      var i = el.getAttribute('data-leg'), id = el.getAttribute('data-id'), dir = el.getAttribute('data-dir');
+      var word = dir === 'in' ? 'arrival' : 'departure';
+      var v = function(f){ return $(f + i).value.trim(); };
+      if (!v('fNo') && !v('fOther') && !v('fDate') && !v('fTime') && !v('fExp')){ if (id) drop.push(id); return; }
+      if (!v('fPlace')){ bad = 'Add an airport or station under Places first.'; return; }
+      if (!validDate(v('fDate'))){ bad = 'Enter the ' + word + ' date.'; return; }
+      if (!validTime(v('fTime'))){ bad = 'Enter the ' + word + ' time from the ticket.'; return; }
+      if (v('fExp') && !validTime(v('fExp'))){ bad = 'The expected ' + word + ' time is not valid.'; return; }
+      keep.push({ id:id, o:{ city:city, g:gk, name:name, n:Math.max(1, parseInt(v('fN'), 10) || 1), dir:dir, mode:v('fMode'),
+        no:v('fNo'), other:v('fOther'), place:v('fPlace'), date:v('fDate'), time:v('fTime'), exp:v('fExp') } });
+    });
+    if (bad){ err(bad); return; }
+    var moved = 0, old = famTrips(gk, ovMode.name);
     change(function(){
-      if (id){
-        var t = trip(id); Object.assign(t, o);
-        var r = runOf(id);
+      keep.forEach(function(k){
+        if (!k.id){ T.trips.push(Object.assign({ id:nid('t') }, k.o)); return; }
+        var t = trip(k.id); Object.assign(t, k.o);
+        var r = runOf(k.id);
         if (r){
-          r.trips.splice(r.trips.indexOf(id), 1);
-          if (fits(t, r)) moved = true; else r.trips.push(id);
+          r.trips.splice(r.trips.indexOf(k.id), 1);
+          if (fits(t, r)) r.trips.push(k.id); else moved++;
         }
-      } else T.trips.push(Object.assign({ id:nid('t') }, o));
+      });
+      // a renamed free-text person: carry the name to any trips not in this dialog
+      if (!gk) old.forEach(function(t){ t.name = name; });
+      drop.forEach(function(id){
+        var r = runOf(id); if (r) r.trips.splice(r.trips.indexOf(id), 1);
+        T.trips = T.trips.filter(function(t){ return t.id !== id; });
+      });
     });
     closeOv();
     if (moved) toast('Taken out of its pickup: the place, date or direction changed.');
-  }
-  function delTrip(){
-    var id = ovMode.id;
-    change(function(){
-      var r = runOf(id); if (r) r.trips.splice(r.trips.indexOf(id), 1);
-      T.trips = T.trips.filter(function(t){ return t.id !== id; });
-    });
-    closeOv(); toast('Travel deleted');
+    else if (drop.length) toast(plural(drop.length, 'trip', 'trips') + ' removed');
   }
 
   function openVehicles(){
@@ -836,10 +863,10 @@
       if (a === 'det'){ open[id] = !open[id]; render(); return; }
       if (a === 'new-run') return openPick(null);
       if (a === 'pick-ok') return pickOk();
-      if (a === 'add-trip') return openTrip(null, el.getAttribute('data-g'));
-      if (a === 'edit-trip'){ e.stopPropagation(); return openTrip(id); }
-      if (a === 'trip-ok') return tripOk();
-      if (a === 'del-trip') return delTrip();
+      if (a === 'fam') return openFam(el.getAttribute('data-g'), '');
+      if (a === 'edit-trip'){ var et = trip(id); return openFam(et.g, et.name); }
+      if (a === 'fam-ok') return famOk();
+      if (a === 'leg-clear') return legClear(el.getAttribute('data-leg'));
       if (a === 'close') return closeOv();
       if (a === 'del-run'){
         var r = run(id);
@@ -878,13 +905,20 @@
       return;
     }
     if (!T || view !== 'time') return;
-    // tap to move: tap a family, then tap a pickup card or Needs a ride
+    // mouse: click a family to edit its travel, drag it to move. touch: tap a family, then tap a pickup card or Needs a ride
     var c2 = e.target.closest('.chip');
+    if (c2 && FINE){ var ct = trip(c2.getAttribute('data-trip')); selTrip = null; openFam(ct.g, ct.name); return; }
     if (c2){ var tid = c2.getAttribute('data-trip'); selTrip = selTrip === tid ? null : tid; render(); if (selTrip && !FINE) toast('Now tap a pickup card'); return; }
     var z = e.target.closest('.zone');
     if (z && selTrip){ var s = selTrip; selTrip = null; moveTrip(s, z.getAttribute('data-zone')); render(); }
   });
   document.addEventListener('change', function(e){
+    var md = e.target.closest('select[data-mode]');
+    if (md){
+      var i = md.getAttribute('data-mode'), ps = places(city);
+      for (var k = 0; k < ps.length; k++){ if (ps[k].kind === md.value){ $('fPlace' + i).value = ps[k].id; break; } }
+      return;
+    }
     var s = e.target.closest('select[data-vs]');
     if (s){
       var r = run(s.getAttribute('data-vs'));
