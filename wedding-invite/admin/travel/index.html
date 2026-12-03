@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<title>Travel · Rohit & Aditi</title>
+
+<!-- Same Apps Script Web App URL as the dashboard (ends /exec). -->
+<script>(function(){try{var t=localStorage.getItem('ra_admin_theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script>
+  const API_URL = "https://script.google.com/macros/s/AKfycbwm8VPVZllFB7M8Y9-ryF896OKMKhObWXoGXHzpDE6AmdoZZunA8hgY9phxZXQFfM7sOQ/exec";
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Mukta:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  /* same palette as the dashboard and the room planner */
+  :root{ color-scheme:light;
+         --bg:#FAF4E7; --surface:#FFFDF6; --ink:#4A1B22; --ink-soft:#96676B; --maroon:#7A2E36; --rosewood:#B4575C;
+         --accent-ink:#7A2E36; --btn-text:#EFE3C6; --pend-ink:#8A6F2E;
+         --gold:#B08D4A; --gold-deep:#7A5D1E; --gold-soft:#D9C69A; --gold-pale:#EFE3C6; --halo:rgba(176,141,74,.14);
+         --yes:#58895F; --no:#B4575C; --pending:#A98A3F;
+         --side-b:rgba(180,87,92,.15); --side-g:rgba(88,137,95,.17); --side-x:rgba(176,141,74,.2);
+         --pick:rgba(88,137,95,.2); --pick-ink:#3E6B45; --drop:rgba(122,46,54,.14); --drop-ink:#7A2E36; }
+  html[data-theme="dark"]{ color-scheme:dark;
+         --bg:#141210; --surface:#1D1A15; --ink:#EDE6DA; --ink-soft:#A2938A; --maroon:#8E3A44; --rosewood:#C97B80;
+         --accent-ink:#E3A6AA; --btn-text:#F2E8D0; --pend-ink:#D9BC7C;
+         --gold:#C9A45C; --gold-deep:#C9AD6B; --gold-soft:#453D2C; --gold-pale:#332D1F; --halo:rgba(201,164,92,.14);
+         --yes:#7FB98A; --no:#D98A8E; --pending:#C9A45C;
+         --side-b:rgba(201,123,128,.22); --side-g:rgba(127,185,138,.2); --side-x:rgba(201,164,92,.2);
+         --pick:rgba(127,185,138,.22); --pick-ink:#9FD0A8; --drop:rgba(201,123,128,.22); --drop-ink:#E3A6AA; }
+  @media (prefers-color-scheme: dark){
+    html:not([data-theme="light"]){ color-scheme:dark;
+         --bg:#141210; --surface:#1D1A15; --ink:#EDE6DA; --ink-soft:#A2938A; --maroon:#8E3A44; --rosewood:#C97B80;
+         --accent-ink:#E3A6AA; --btn-text:#F2E8D0; --pend-ink:#D9BC7C;
+         --gold:#C9A45C; --gold-deep:#C9AD6B; --gold-soft:#453D2C; --gold-pale:#332D1F; --halo:rgba(201,164,92,.14);
+         --yes:#7FB98A; --no:#D98A8E; --pending:#C9A45C;
+         --side-b:rgba(201,123,128,.22); --side-g:rgba(127,185,138,.2); --side-x:rgba(201,164,92,.2);
+         --pick:rgba(127,185,138,.22); --pick-ink:#9FD0A8; --drop:rgba(201,123,128,.22); --drop-ink:#E3A6AA; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'Mukta',sans-serif;-webkit-font-smoothing:antialiased;transition:background-color .25s ease,color .25s ease}
+  .hidden{display:none !important}
+  a{color:inherit}
+  .wrap{max-width:1280px;margin:0 auto;padding:28px 20px 80px}
+  .serif{font-family:'Cormorant Garamond',serif}
+  .kicker{font-family:'Marcellus',serif;letter-spacing:.3em;text-transform:uppercase;font-size:11.5px;color:var(--gold-deep);font-weight:700}
+  .muted{color:var(--ink-soft)}
+
+  #gate{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 38%,var(--surface),var(--bg));z-index:50;padding:24px}
+  .gate-card{background:var(--surface);border:1px solid var(--gold-soft);border-radius:20px;padding:34px;max-width:380px;width:100%;text-align:center;box-shadow:0 34px 80px -50px rgba(74,27,34,.6)}
+  input.key{width:100%;padding:13px 15px;border-radius:12px;border:1px solid var(--gold-soft);background:var(--bg);font-size:16px;margin-top:18px;color:var(--ink)}
+  input.key:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--halo)}
+  .btn{cursor:pointer;background:var(--maroon);color:var(--btn-text);padding:13px 20px;border-radius:12px;text-align:center;font-family:'Marcellus',serif;letter-spacing:.14em;text-transform:uppercase;font-size:12px;border:none;font-weight:600}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--gold)}
+  .btn:hover{filter:brightness(1.08)}
+  a.btn{text-decoration:none;display:inline-block}
+  .pill{font-size:12.5px;border:1px solid var(--gold);border-radius:999px;padding:5px 12px;white-space:nowrap;background:transparent;color:var(--ink);cursor:pointer;font-family:inherit}
+  .pill:hover{background:var(--halo)}
+  .pill.on{background:var(--maroon);color:var(--btn-text);border-color:transparent}
+  .pill.bad{border-color:var(--no);color:var(--no)}
+  .err{color:var(--no);font-size:13px;margin-top:10px;min-height:18px}
+  .spinner{width:30px;height:30px;border:3px solid var(--gold-pale);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite;margin:60px auto}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+  h1.title{margin:6px 0 0;font-family:'Cormorant Garamond',serif;font-weight:600;font-size:clamp(34px,6vw,52px);color:var(--accent-ink)}
+  .headbtns{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+  #themeBtn{padding:13px 14px;display:inline-flex;align-items:center}
+  .updated{font-size:12.5px;color:var(--ink-soft);margin:0 0 18px}
+  .notice{background:var(--surface);border:1px solid var(--gold);border-left-width:4px;border-radius:12px;padding:11px 14px;margin-bottom:12px;font-size:14px;line-height:1.5;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+  .notice.bad{border-color:var(--no)}
+  .notice .sp{flex:1;min-width:220px}
+
+  .citybar{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap}
+  .filter{cursor:pointer;padding:9px 14px;border-radius:999px;border:1px solid var(--gold-soft);font-size:13px;background:var(--surface);user-select:none;white-space:nowrap;color:var(--ink);font-family:inherit}
+  .filter .cnt{display:inline-block;margin-left:7px;padding:1px 8px;border-radius:999px;background:var(--halo);font-size:11.5px;color:var(--gold-deep);font-weight:700}
+  .filter.active{background:var(--maroon);color:var(--btn-text);border-color:transparent}
+  .filter.active .cnt{background:rgba(255,253,246,.22);color:var(--btn-text)}
+  .tabs .filter{font-size:15px;padding:10px 16px}
+  .seg{display:inline-flex;border:1px solid var(--gold-soft);border-radius:999px;overflow:hidden;background:var(--surface)}
+  .seg button{border:none;background:transparent;color:var(--ink);font:14px 'Mukta',sans-serif;padding:9px 16px;cursor:pointer}
+  .seg button.on{background:var(--maroon);color:var(--btn-text)}
+  .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+  /* by time: people still needing a ride on the left, pickup cards on the right */
+  .board{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;align-items:start}
+  .pool{position:sticky;top:12px;background:var(--surface);border:1px solid var(--gold-soft);border-radius:16px;padding:14px;max-height:calc(100vh - 24px);overflow-y:auto;box-shadow:0 22px 50px -42px rgba(74,27,34,.6)}
+  .pool-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;font-family:'Marcellus',serif;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-deep);font-weight:700}
+  .pool-h span{font-family:'Mukta',sans-serif;letter-spacing:0;text-transform:none;font-weight:400;font-size:12.5px;color:var(--ink-soft)}
+  .day-h{font-family:'Marcellus',serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-deep);margin:12px 0 6px;font-weight:700}
+  .zone{border-radius:12px;transition:background .15s,box-shadow .15s}
+  .zone.hot{background:var(--halo);box-shadow:0 0 0 2px var(--gold)}
+  .empty{font-size:12.5px;color:var(--ink-soft);font-style:italic;padding:4px 0}
+
+  .chip{display:flex;align-items:flex-start;gap:6px;padding:7px 10px;border-radius:10px;border:1.5px solid transparent;font-size:13.5px;line-height:1.3;cursor:pointer;user-select:none;-webkit-user-select:none;margin-bottom:6px;background:var(--side-x)}
+  .chip[draggable=true]{cursor:grab}
+  .chip.b{background:var(--side-b)} .chip.g{background:var(--side-g)}
+  .chip.sel{border-color:var(--accent-ink);box-shadow:0 0 0 3px var(--halo)}
+  .chip .tx{flex:1;min-width:0}
+  .chip .nm{font-weight:600;overflow-wrap:anywhere}
+  .chip .ct{font-weight:400;color:var(--ink-soft)}
+  .chip .dt{font-size:12px;color:var(--ink-soft)}
+  .chip .ed{border:none;background:transparent;color:var(--ink-soft);cursor:pointer;padding:0 2px;font-size:14px;line-height:1}
+  .chip .ed:hover{color:var(--ink)}
+  .late{color:var(--no);font-weight:600}
+  .early{color:var(--yes);font-weight:600}
+  .dir{display:inline-block;font-size:11px;font-weight:600;padding:0 7px;border-radius:999px;margin-right:4px}
+  .dir.in{background:var(--pick);color:var(--pick-ink)}
+  .dir.out{background:var(--drop);color:var(--drop-ink)}
+  .nochip{display:inline-block;font-size:12.5px;border:1px dashed var(--gold);border-radius:999px;padding:3px 10px;margin:0 6px 6px 0;cursor:pointer;background:transparent;color:var(--ink);font-family:inherit}
+  .nochip:hover{background:var(--halo)}
+
+  .run{background:var(--surface);border:1px solid var(--gold-soft);border-radius:16px;padding:12px 14px;margin-bottom:12px;box-shadow:0 22px 50px -44px rgba(74,27,34,.6)}
+  .run.over{border-color:var(--no)}
+  .run-h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+  .run-h .pl{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:22px;color:var(--accent-ink)}
+  .run-t{font-size:13.5px;color:var(--ink-soft)}
+  .run-v{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+  .run-v select{padding:6px 9px;border-radius:9px;border:1px solid var(--gold-soft);background:var(--surface);font:14px 'Mukta',sans-serif;color:var(--ink);height:36px;max-width:100%}
+  .seats{font-size:13px;color:var(--ink-soft)}
+  .seats.over{color:var(--no);font-weight:600}
+  .warn{font-size:13px;color:var(--no)}
+  .run .drop{margin-top:10px;padding:6px;min-height:46px;border:1.5px dashed var(--gold-soft)}
+  .run .drop .chip{margin-bottom:4px}
+  .det{margin-top:10px;padding-top:8px;border-top:1px solid var(--gold-soft);font-size:14px;line-height:1.6}
+  .det .who{margin:4px 0}
+  .det .sum{color:var(--ink-soft)}
+  .sp1{flex:1}
+
+  /* by driver: one row per vehicle, its runs laid on a line through the day */
+  .tl{display:grid;grid-template-columns:210px minmax(0,1fr);gap:8px 14px;align-items:center}
+  .tl .lab{font-size:14px;line-height:1.35}
+  .tl .lab b{font-weight:600}
+  .tl .lab .btns{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
+  .lane{position:relative;height:50px;background:var(--surface);border:1px solid var(--gold-soft);border-radius:12px;overflow:hidden}
+  .lane .hr{position:absolute;top:0;bottom:0;width:1px;background:var(--gold-soft);opacity:.6}
+  .blk{position:absolute;top:6px;bottom:6px;border-radius:8px;font-size:12px;line-height:1.2;padding:3px 6px;overflow:hidden;white-space:nowrap;cursor:pointer;border:1px solid transparent}
+  .blk.in{background:var(--pick);color:var(--pick-ink)}
+  .blk.out{background:var(--drop);color:var(--drop-ink)}
+  .blk.sel{border-color:var(--ink)}
+  .blk.clash{border-color:var(--no);border-style:dashed}
+  .axis{position:relative;height:18px;font-size:11.5px;color:var(--ink-soft)}
+  .axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+  .dayplan{margin-top:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+  .dayplan .run ol{margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.55}
+
+  .ov{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(60,25,32,.45);backdrop-filter:blur(2px)}
+  .modal{background:var(--surface);border:1px solid var(--gold-soft);border-radius:20px;padding:26px;width:100%;max-width:480px;box-shadow:0 40px 90px -40px rgba(74,27,34,.7);max-height:92vh;overflow-y:auto}
+  .modal.wide{max-width:720px}
+  .modal h3{margin:0 0 4px;font-family:'Cormorant Garamond',serif;font-weight:700;font-size:28px;line-height:1.15;color:var(--accent-ink)}
+  .modal .sub{color:var(--ink-soft);font-size:14px;margin:6px 0 12px}
+  .modal label.l{display:block;font-family:'Marcellus',serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-deep);margin:12px 0 5px;font-weight:700}
+  .modal input,.modal select{width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--gold-soft);background:var(--bg);font-size:15px;font-family:'Mukta',sans-serif;color:var(--ink);height:42px}
+  .modal input:focus,.modal select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--halo)}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .row .btn{flex:1;min-width:120px}
+  .opt{display:flex;gap:10px;align-items:flex-start;padding:9px 4px;border-bottom:1px solid var(--gold-soft);font-size:14.5px;cursor:pointer}
+  .opt input{width:auto;height:auto;margin-top:5px}
+  .opt .muted{font-size:13px}
+  .vt{width:100%;border-collapse:collapse;font-size:14px}
+  .vt td,.vt th{padding:5px 4px;text-align:left;vertical-align:middle}
+  .vt th{font-family:'Marcellus',serif;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-deep)}
+  .vt input{height:36px;padding:6px 8px;font-size:14px}
+  .x{border:none;background:transparent;color:var(--ink-soft);cursor:pointer;font-size:18px;padding:4px 8px}
+  .x:hover{color:var(--no)}
+
+  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:80;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:13.5px;box-shadow:0 12px 30px -12px rgba(0,0,0,.5);max-width:90vw;text-align:center}
+
+  @media(max-width:900px){
+    .board{grid-template-columns:minmax(0,1fr)}
+    .pool{position:static;max-height:none}
+    .tl{grid-template-columns:minmax(0,1fr)}
+    .tl .lab{margin-top:8px}
+    .tl .axis-pad{display:none}
+  }
+  @media(max-width:640px){
+    .wrap{padding:20px 14px 70px}
+    .btn{padding:11px 14px}
+    .modal{padding:20px}
+    .g2{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="gate-card">
+    <div class="kicker">Rohit &amp; Aditi</div>
+    <div class="serif" style="font-weight:700;font-size:30px;margin-top:6px;color:var(--accent-ink)">Travel</div>
+    <div class="muted" style="font-size:14px;margin-top:8px">Enter the admin key to plan the pickups.</div>
+    <input id="keyInput" class="key" type="password" placeholder="Admin key" autocomplete="off">
+    <div class="err" id="gateErr"></div>
+    <button class="btn" id="enterBtn" style="width:100%;margin-top:8px">Unlock</button>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <div class="kicker">Rohit &amp; Aditi · 12 · 12 · 2026</div>
+        <h1 class="title">Travel</h1>
+      </div>
+      <div class="headbtns">
+        <a class="btn ghost" id="backBtn" href="../">Dashboard</a>
+        <a class="btn ghost" id="roomsBtn" href="../rooms/">Rooms</a>
+        <button class="btn ghost" data-act="vehicles">Vehicles</button>
+        <button class="btn ghost" data-act="places">Places</button>
+        <button class="btn ghost" data-act="refresh">Refresh</button>
+        <button class="btn ghost" id="themeBtn" data-act="theme" aria-label="Toggle dark mode" title="Toggle dark mode"></button>
+      </div>
+    </div>
+    <p class="updated" id="saveState"></p>
+    <div id="notices"></div>
+    <div id="loading"><div class="spinner"></div></div>
+
+    <div id="content" class="hidden">
+      <div class="citybar">
+        <div class="tabs" id="cityTabs" role="tablist"></div>
+        <div class="tools">
+          <div class="seg" id="viewSeg">
+            <button data-act="view" data-v="time">By time</button>
+            <button data-act="view" data-v="driver">By driver</button>
+          </div>
+          <button class="btn ghost" data-act="add-trip">Add travel</button>
+          <button class="btn" data-act="new-run">New pickup</button>
+        </div>
+      </div>
+      <div id="main"></div>
+    </div>
+  </div>
+</div>
+
+<div id="ov" class="ov hidden"><div class="modal" id="ovModal"></div></div>
+<div id="toast" class="hidden" role="status"></div>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var KEY_LS = 'ra_admin_key';
+  var DEMO = /(?:\?|&)demo=1(?:&|$)/.test(location.search);   // ?demo=1 → fake guests and travel, no key, nothing saved
+  var FINE = !!(window.matchMedia && matchMedia('(pointer: fine)').matches);   // mouse: drag and drop. touch: tap a family, then tap a card
+
+  // Same cities and events as the room planner: a family belongs to a city if they attend any event held there.
+  var CITIES = [
+    { key:'patna', label:'Patna',        events:['sangeet','wedding','wreception'] },
+    { key:'pal',   label:'Palasamudram', events:['reception'] }
+  ];
+  var EV_KEYS = ['sangeet','wedding','wreception','reception'];
+  var EV_TOKENS = { sangeet:{'sangeet':1}, wedding:{'wedding':1},
+                    wreception:{'wedding reception':1,'wreception':1}, reception:{'reception':1} };
+  function hasEv(str, key){
+    var set = EV_TOKENS[key] || {};
+    var toks = String(str||'').split(',');
+    for (var i=0;i<toks.length;i++){ if (set[toks[i].trim().toLowerCase()]) return true; }
+    return false;
+  }
+  var MODES = { flight:'Flight', train:'Train', bus:'Bus' };
+  // Where people arrive and leave from, with the drive time from the venue in minutes. Editable under Places.
+  var PLACE_PRESETS = {
+    patna:[ ['Patna Airport','flight',30], ['Patna Junction','train',25], ['Rajendra Nagar Terminal','train',25], ['Danapur station','train',40], ['Mithapur Bus Stand','bus',25] ],
+    pal:  [ ['Bengaluru Airport','flight',150], ['Hindupur station','train',45], ['Penukonda station','train',45], ['Prasanthi Nilayam station','train',60] ]
+  };
+  var DEF_EXIT  = { flight:30, train:10, bus:5 };     // minutes from landing or arriving until they are out at the car
+  var DEF_EARLY = { flight:120, train:45, bus:30 };   // minutes before departure they should be at the airport or station
+
+  // ---------- state ----------
+  var sessionKey = '';
+  var G = {};            // attending guests by key, rebuilt from the Sheet on every load
+  var raw = null;        // the whole saved plan (room plan and travel). Only raw.travel is ever changed here.
+  var T = null;          // the travel plan, see parseTravel()
+  var rev = 0, canSave = false, baseTravel = 'null';
+  var city = CITIES[0].key, view = 'time', dday = '', selTrip = null, selRun = null, open = {};
+  var saveTimer = null, saving = false, dirty = false, conflict = null, saveErr = '', savedAt = null, reloadAfterSave = false;
+  var toastTimer = null, ovMode = null;
+
+  // ---------- helpers ----------
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function plural(n, one, many){ return n + ' ' + (n === 1 ? one : many); }
+  function pad(s, w){ s = String(s); while (s.length < w) s = '0' + s; return s; }
+  function adminKey(){ if (sessionKey) return sessionKey; try{ return localStorage.getItem(KEY_LS) || ''; }catch(_){ return ''; } }
+  function toast(msg){
+    var t = $('toast'); t.textContent = msg; t.classList.remove('hidden');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.add('hidden'); }, 3200);
+  }
+  var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  function utc(iso){ return new Date(iso + 'T00:00:00Z'); }
+  function validDate(s){ return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(utc(s)) && s >= '2026-10-01' && s <= '2027-03-31'; }
+  function validTime(s){ return typeof s === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(s); }
+  function fmtDay(iso){ return MON[+iso.slice(5,7)-1] + ' ' + (+iso.slice(8,10)); }
+  function fmtDow(iso){ return DOW[utc(iso).getUTCDay()] + ', ' + fmtDay(iso); }
+  function dayNum(iso){ return Math.round(utc(iso).getTime() / 86400000); }
+  function isoOf(dn){ return new Date(dn * 86400000).toISOString().slice(0,10); }
+  function mins(hhmm){ return (+hhmm.slice(0,2)) * 60 + (+hhmm.slice(3,5)); }
+  function abs(date, hhmm){ return dayNum(date) * 1440 + mins(hhmm); }
+  // clock time of an absolute minute; the date is added when it falls on a different day than ref
+  function clock(a, ref){
+    var dn = Math.floor(a / 1440), m = ((a % 1440) + 1440) % 1440, h = Math.floor(m / 60), mm = m % 60;
+    var s = ((h % 12) || 12) + ':' + pad(mm, 2) + ' ' + (h >= 12 ? 'PM' : 'AM');
+    return (ref && isoOf(dn) !== ref) ? s + ' (' + fmtDay(isoOf(dn)) + ')' : s;
+  }
+  function clock24(hhmm){ return clock(mins(hhmm)); }
+  function dur(m){ m = Math.max(0, Math.round(m)); var h = Math.floor(m / 60), r = m % 60; return h ? (h + 'h' + (r ? ' ' + r + 'm' : '')) : r + ' min'; }
+  function digits(p){ return String(p||'').replace(/[^0-9]/g, ''); }
+  function waNum(p){ var d = digits(p); return d.length === 10 ? '91' + d : d; }
+
+  // ---------- guests ----------
+  function keyOf(g){
+    var m = /[?&]t=([A-Za-z0-9]+)/.exec(String(g.inviteLink||''));
+    return m ? m[1].slice(0,12) : 'n:' + String(g.name||'').trim().toLowerCase();
+  }
+  function buildGuests(list){
+    G = {};
+    list.forEach(function(g){
+      if (String(g.status||'').trim().toLowerCase() !== 'yes') return;
+      var ev = EV_KEYS.filter(function(e){ return hasEv(g.events, e); });
+      if (!ev.length) ev = EV_KEYS.filter(function(e){ return !String(g.invited||'').trim() || hasEv(g.invited, e); });
+      var k = keyOf(g);
+      G[k] = { key:k, name:String(g.name||'Guest'), side:String(g.side||''), n:Math.max(1, Number(g.guests)||1), ev:ev, phone:String(g.whatsapp||'') };
+    });
+  }
+  function cdef(ck){ for (var i=0;i<CITIES.length;i++){ if (CITIES[i].key === ck) return CITIES[i]; } return CITIES[0]; }
+  function inCity(gk, ck){ var g = G[gk]; return !!g && cdef(ck).events.some(function(e){ return g.ev.indexOf(e) >= 0; }); }
+  function sideCls(gk){ var s = G[gk] ? G[gk].side : ''; return s === "Bride's side" ? 'b' : (s === "Groom's side" ? 'g' : 'x'); }
+  function cityGuests(ck){
+    return Object.keys(G).filter(function(k){ return inCity(k, ck); })
+      .sort(function(a, b){ return G[a].name.toLowerCase() < G[b].name.toLowerCase() ? -1 : 1; });
+  }
+
+  // ---------- the travel plan ----------
+  // vehicles: {id, city, type, plate, seats, driver, phone}, all but id and city optional
+  // trips:    one family's arrival or departure: {id, city, g (guest key or ''), name, n, dir 'in'|'out', mode,
+  //           no (flight or train number), other (the city they come from or go to), place, date, time, exp}
+  //           exp is the time they are now expected, when it differs from the timetable.
+  // runs:     one trip of one vehicle between the venue and a place: {id, city, veh, trips:[trip ids]}
+  function freshTravel(){
+    var t = { v:1, seq:0, vehicles:[], trips:[], runs:[], places:{}, exit:Object.assign({}, DEF_EXIT), early:Object.assign({}, DEF_EARLY) };
+    CITIES.forEach(function(c){
+      t.places[c.key] = (PLACE_PRESETS[c.key] || []).map(function(p){ return { id:'p' + (++t.seq), name:p[0], kind:p[1], mins:p[2] }; });
+    });
+    return t;
+  }
+  function str(v){ return v == null ? '' : String(v); }
+  function parseTravel(o){
+    var t = freshTravel();
+    if (!o || typeof o !== 'object') return t;
+    t.seq = Math.max(t.seq, parseInt(o.seq, 10) || 0);
+    if (o.places && typeof o.places === 'object'){
+      CITIES.forEach(function(c){
+        if (Array.isArray(o.places[c.key])) t.places[c.key] = o.places[c.key].map(function(p){
+          return { id:str(p.id), name:str(p.name) || 'Place', kind:MODES[p.kind] ? p.kind : 'flight', mins:Math.max(0, parseInt(p.mins, 10) || 0) };
+        });
+      });
+    }
+    ['exit','early'].forEach(function(k){
+      if (o[k] && typeof o[k] === 'object') Object.keys(MODES).forEach(function(m){
+        var v = parseInt(o[k][m], 10); if (v >= 0 && v < 600) t[k][m] = v;
+      });
+    });
+    t.vehicles = (Array.isArray(o.vehicles) ? o.vehicles : []).map(function(v){
+      return { id:str(v.id), city:str(v.city) || CITIES[0].key, type:str(v.type), plate:str(v.plate), seats:Math.max(0, parseInt(v.seats, 10) || 0), driver:str(v.driver), phone:str(v.phone) };
+    });
+    t.trips = (Array.isArray(o.trips) ? o.trips : []).filter(function(x){ return validDate(x.date) && validTime(x.time); }).map(function(x){
+      return { id:str(x.id), city:str(x.city) || CITIES[0].key, g:str(x.g), name:str(x.name) || 'Guest', n:Math.max(1, parseInt(x.n, 10) || 1),
+               dir:x.dir === 'out' ? 'out' : 'in', mode:MODES[x.mode] ? x.mode : 'flight', no:str(x.no), other:str(x.other),
+               place:str(x.place), date:x.date, time:x.time, exp:validTime(x.exp) ? x.exp : '' };
+    });
+    var tripIds = {}, used = {};
+    t.trips.forEach(function(x){ tripIds[x.id] = 1; });
+    t.runs = (Array.isArray(o.runs) ? o.runs : []).map(function(r){
+      var ids = (Array.isArray(r.trips) ? r.trips : []).map(str).filter(function(id){ if (!tripIds[id] || used[id]) return false; used[id] = 1; return true; });
+      return { id:str(r.id), city:str(r.city) || CITIES[0].key, veh:str(r.veh), trips:ids };
+    });
+    return t;
+  }
+  function nid(p){ return p + (++T.seq); }
+  function trip(id){ for (var i=0;i<T.trips.length;i++){ if (T.trips[i].id === id) return T.trips[i]; } return null; }
+  function veh(id){ for (var i=0;i<T.vehicles.length;i++){ if (T.vehicles[i].id === id) return T.vehicles[i]; } return null; }
+  function run(id){ for (var i=0;i<T.runs.length;i++){ if (T.runs[i].id === id) return T.runs[i]; } return null; }
+  function runOf(tid){ for (var i=0;i<T.runs.length;i++){ if (T.runs[i].trips.indexOf(tid) >= 0) return T.runs[i]; } return null; }
+  function places(ck){ return T.places[ck] || []; }
+  function place(ck, pid){ var ps = places(ck); for (var i=0;i<ps.length;i++){ if (ps[i].id === pid) return ps[i]; } return null; }
+  function placeName(ck, pid){ var p = place(ck, pid); return p ? p.name : 'Unknown place'; }
+  function drive(ck, pid){ var p = place(ck, pid); return p ? p.mins : 30; }
+  function vname(v){
+    if (!v) return 'No vehicle yet';
+    var a = v.type || 'Vehicle';
+    return v.driver ? a + ' · ' + v.driver : a;
+  }
+  function eff(t){ return t.exp || t.time; }
+  function cityVehicles(){ return T.vehicles.filter(function(v){ return v.city === city; }); }
+  function cityRuns(){ return T.runs.filter(function(r){ return r.city === city; }); }
+
+  // Times for a run, all in absolute minutes.
+  // Pickup: the car reaches the place 10 minutes before the first arrival and waits until the last family is out.
+  // Drop: the car leaves the venue so the earliest departing family reaches the place in time.
+  function info(r){
+    var ts = r.trips.map(trip).filter(Boolean);
+    if (!ts.length) return null;
+    var a = ts[0], dr = drive(a.city, a.place), people = ts.reduce(function(s, t){ return s + t.n; }, 0);
+    if (a.dir === 'in'){
+      var first = Math.min.apply(null, ts.map(function(t){ return abs(t.date, eff(t)); }));
+      var last = Math.max.apply(null, ts.map(function(t){ return abs(t.date, eff(t)) + T.exit[t.mode]; }));
+      var reach = first - 10;
+      return { a:a, ts:ts, people:people, dr:dr, start:reach - dr, reach:reach, last:last, wait:last - reach, end:last + dr };
+    }
+    var lv = Math.min.apply(null, ts.map(function(t){ return abs(t.date, t.time) - T.early[t.mode]; })) - dr;
+    return { a:a, ts:ts, people:people, dr:dr, start:lv, reach:lv + dr, end:lv + 2 * dr };
+  }
+  function clashOf(r){
+    var me = info(r);
+    if (!me || !r.veh) return null;
+    for (var i=0;i<T.runs.length;i++){
+      var o = T.runs[i];
+      if (o === r || o.veh !== r.veh) continue;
+      var oi = info(o);
+      if (oi && oi.start < me.end && me.start < oi.end) return o;
+    }
+    return null;
+  }
+  function fits(t, r){
+    var i = info(r);
+    if (r.city !== t.city) return 'This pickup is in another city.';
+    if (!i) return '';
+    if (i.a.place !== t.place || i.a.date !== t.date || i.a.dir !== t.dir)
+      return 'This card is a ' + (i.a.dir === 'in' ? 'pickup at ' : 'drop at ') + placeName(i.a.city, i.a.place) + ' on ' + fmtDay(i.a.date) + '.';
+    return '';
+  }
+  function busyText(vid){
+    var spans = T.runs.filter(function(r){ return r.veh === vid; }).map(info).filter(Boolean)
+      .sort(function(a, b){ return a.start - b.start; })
+      .map(function(i){ return fmtDay(i.a.date) + ' ' + clock(i.start) + ' to ' + clock(i.end); });
+    return spans.length ? 'Busy ' + spans.join('; ') : 'Free, no pickups yet';
+  }
+  function delayText(t){
+    if (!t.exp || t.exp === t.time) return '';
+    var d = mins(t.exp) - mins(t.time);
+    if (d < -720) d += 1440; else if (d > 720) d -= 1440;
+    return d > 0 ? '<span class="late">late ' + dur(d) + '</span>' : '<span class="early">early ' + dur(-d) + '</span>';
+  }
+  function tripLine(t){
+    var verb = t.dir === 'in' ? (t.mode === 'flight' ? 'lands' : 'arrives') : 'departs';
+    var what = MODES[t.mode] + (t.no ? ' ' + t.no : '') + (t.other ? (t.dir === 'in' ? ' from ' : ' to ') + t.other : '');
+    var tm = clock24(eff(t)), dl = delayText(t);
+    return esc(what) + ', ' + verb + ' ' + tm + (dl ? ' (' + dl + ', was ' + clock24(t.time) + ')' : '');
+  }
+  function statusUrl(t){
+    var q = t.mode === 'flight' ? t.no + ' flight status' : (t.mode === 'train' ? t.no + ' train running status' : t.no + ' bus');
+    return 'https://www.google.com/search?q=' + encodeURIComponent(q);
+  }
+
+  // ---------- rendering ----------
+  function render(){
+    if (!T) return;
+    $('cityTabs').innerHTML = CITIES.map(function(c){
+      var n = T.trips.filter(function(t){ return t.city === c.key && !runOf(t.id); }).length;
+      return '<button class="filter' + (c.key === city ? ' active' : '') + '" role="tab" data-act="city" data-c="' + c.key + '">' + esc(c.label) +
+        (n ? '<span class="cnt" title="Still need a ride">' + n + '</span>' : '') + '</button>';
+    }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('#viewSeg button'), function(b){ b.classList.toggle('on', b.getAttribute('data-v') === view); });
+    if (view === 'time') renderTime(); else renderDriver();
+    renderNotices(); paintSave();
+  }
+
+  function chip(t){
+    var g = t.g && G[t.g];
+    return '<div class="chip ' + sideCls(t.g) + (selTrip === t.id ? ' sel' : '') + '" data-trip="' + t.id + '"' + (FINE ? ' draggable="true"' : '') + '>' +
+      '<div class="tx"><div><span class="dir ' + t.dir + '">' + (t.dir === 'in' ? 'Arriving' : 'Leaving') + '</span><span class="nm">' + esc(g ? g.name : t.name) + '</span> <span class="ct">· ' + t.n + '</span></div>' +
+      '<div class="dt">' + placeName(t.city, t.place) + '. ' + tripLine(t) + '</div></div>' +
+      '<button class="ed" data-act="edit-trip" data-id="' + t.id + '" aria-label="Edit travel" title="Edit">&#9998;</button></div>';
+  }
+  function vehSelect(r){
+    var vs = cityVehicles();
+    var h = '<select data-vs="' + r.id + '" aria-label="Vehicle">';
+    if (!r.veh || !veh(r.veh)) h += '<option value="" selected>No vehicle yet</option>';
+    vs.forEach(function(v){ h += '<option value="' + v.id + '"' + (v.id === r.veh ? ' selected' : '') + '>' + esc(vname(v)) + (v.plate ? ' (' + esc(v.plate) + ')' : '') + '</option>'; });
+    return h + '<option value="__new">+ New vehicle</option></select>';
+  }
+  function details(r, i){
+    var h = '<div class="det">';
+    i.ts.forEach(function(t){
+      var g = t.g && G[t.g];
+      h += '<div class="who"><b>' + esc(g ? g.name : t.name) + '</b> (' + t.n + '): ' + tripLine(t) +
+        (t.dir === 'in' ? ', out about ' + clock(abs(t.date, eff(t)) + T.exit[t.mode], i.a.date) : '') +
+        (g && g.phone ? '. <a href="tel:+' + waNum(g.phone) + '">' + esc(g.phone) + '</a>' : '') +
+        (t.no ? '. <a href="' + statusUrl(t) + '" target="_blank" rel="noopener">Check status</a>' : '') + '</div>';
+    });
+    var pn = esc(placeName(i.a.city, i.a.place));
+    if (i.a.dir === 'in'){
+      h += '<div class="sum">Leave the venue ' + clock(i.start, i.a.date) + ', reach ' + pn + ' ' + clock(i.reach, i.a.date) + '. ' +
+        'Driver waits ' + dur(i.wait) + ' until the last family is out, about ' + clock(i.last, i.a.date) + '. Back at the venue about ' + clock(i.end, i.a.date) + '.</div>';
+      if (i.wait > 120) h += '<div class="warn">That is a long wait. Two separate pickups may be better.</div>';
+    } else {
+      h += '<div class="sum">Leave the venue by ' + clock(i.start, i.a.date) + ' to reach ' + pn + ' at ' + clock(i.reach, i.a.date) +
+        ' (' + T.early.flight / 60 + 'h before a flight, ' + T.early.train + ' min before a train). Back at the venue about ' + clock(i.end, i.a.date) + '.</div>';
+    }
+    return h + '</div>';
+  }
+  function runCard(r){
+    var i = info(r), v = veh(r.veh), cap = v && v.seats ? v.seats : 0, people = i ? i.people : 0, over = cap && people > cap, cl = clashOf(r);
+    var h = '<div class="run' + (over ? ' over' : '') + '" id="run-' + r.id + '">';
+    if (i){
+      h += '<div class="run-h"><span class="dir ' + i.a.dir + '">' + (i.a.dir === 'in' ? 'Pickup' : 'Drop') + '</span>' +
+        '<span class="pl">' + esc(placeName(i.a.city, i.a.place)) + '</span>' +
+        '<span class="run-t">' + (i.a.dir === 'in' ? 'leave venue ' + clock(i.start, i.a.date) + ', back about ' + clock(i.end, i.a.date)
+                                                  : 'leave venue by ' + clock(i.start, i.a.date) + ', back about ' + clock(i.end, i.a.date)) + '</span></div>';
+    } else {
+      h += '<div class="run-h"><span class="pl">New pickup</span><span class="run-t">Drag a family here. The first one sets the place and time.</span></div>';
+    }
+    h += '<div class="run-v">' + vehSelect(r) +
+      '<span class="seats' + (over ? ' over' : '') + '">' + (cap ? people + ' of ' + cap + ' seats' : plural(people, 'person', 'people')) + '</span>' +
+      (cl ? '<span class="warn">Same vehicle is busy then (' + esc(placeName(cl.city, info(cl).a.place)) + ', ' + clock(info(cl).start) + ')</span>' : '') +
+      '<span class="sp1"></span>' +
+      (i ? '<button class="pill" data-act="det" data-id="' + r.id + '">' + (open[r.id] ? 'Hide details' : 'Details') + '</button>' : '') +
+      '<button class="pill" data-act="del-run" data-id="' + r.id + '">Remove</button></div>';
+    h += '<div class="drop zone" data-zone="' + r.id + '">' + (r.trips.map(trip).filter(Boolean).map(chip).join('') || '<div class="empty">' + (FINE ? 'Drag families here' : 'Tap a family, then tap here') + '</div>') + '</div>';
+    if (i && open[r.id]) h += details(r, i);
+    return h + '</div>';
+  }
+  function renderTime(){
+    var mine = T.trips.filter(function(t){ return t.city === city; });
+    var waiting = mine.filter(function(t){ return !runOf(t.id); }).sort(function(a, b){ return abs(a.date, eff(a)) - abs(b.date, eff(b)); });
+    var h = '<div class="board"><div class="pool zone" data-zone="">';
+    h += '<div class="pool-h">Needs a ride <span>' + plural(waiting.length, 'trip', 'trips') + '</span></div>';
+    var lastDay = '';
+    waiting.forEach(function(t){
+      if (t.date !== lastDay){ h += '<div class="day-h">' + fmtDow(t.date) + '</div>'; lastDay = t.date; }
+      h += chip(t);
+    });
+    if (!waiting.length) h += '<div class="empty">' + (mine.length ? 'Everyone has a ride.' : 'No travel added yet. Use Add travel.') + '</div>';
+    var withTrips = {};
+    mine.forEach(function(t){ if (t.g) withTrips[t.g] = 1; });
+    var none = cityGuests(city).filter(function(k){ return !withTrips[k]; });
+    if (none.length){
+      h += '<div class="pool-h" style="margin-top:18px">No travel details yet <span>' + none.length + '</span></div>';
+      h += none.map(function(k){ return '<button class="nochip" data-act="add-trip" data-g="' + esc(k) + '">' + esc(G[k].name) + '</button>'; }).join('');
+    }
+    h += '</div><div>';
+    var rs = cityRuns(), empty = rs.filter(function(r){ return !info(r); }), full = rs.filter(function(r){ return info(r); });
+    full.sort(function(a, b){ return info(a).start - info(b).start; });
+    h += empty.map(runCard).join('');
+    lastDay = '';
+    full.forEach(function(r){
+      var d = info(r).a.date;
+      if (d !== lastDay){ h += '<div class="day-h">' + fmtDow(d) + '</div>'; lastDay = d; }
+      h += runCard(r);
+    });
+    if (!rs.length) h += '<div class="notice"><span class="sp">No pickups yet. Press <b>New pickup</b>, pick a vehicle, then drag families onto the card.</span></div>';
+    h += '</div></div>';
+    $('main').innerHTML = h;
+  }
+
+  function schedText(v, date){
+    var rs = T.runs.filter(function(r){ return r.veh === v.id; }).map(function(r){ return { r:r, i:info(r) }; })
+      .filter(function(x){ return x.i && x.i.a.date === date; }).sort(function(a, b){ return a.i.start - b.i.start; });
+    var lines = [fmtDow(date) + (v.type ? ', ' + v.type : '') + (v.plate ? ' ' + v.plate : '')];
+    rs.forEach(function(x){
+      var i = x.i, pn = placeName(i.a.city, i.a.place);
+      lines.push('');
+      lines.push(clock(i.start, date) + ': leave the venue for ' + pn + (i.a.dir === 'in' ? ', be there by ' + clock(i.reach, date) : ', reach by ' + clock(i.reach, date)));
+      i.ts.forEach(function(t){
+        var g = t.g && G[t.g], verb = t.dir === 'in' ? (t.mode === 'flight' ? 'lands' : 'arrives') : 'departs';
+        lines.push((t.dir === 'in' ? 'Pick up ' : 'Drop ') + (g ? g.name : t.name) + ' (' + t.n + '), ' + MODES[t.mode] + (t.no ? ' ' + t.no : '') + ' ' + verb + ' ' + clock24(eff(t)) + (g && g.phone ? ', phone ' + g.phone : ''));
+      });
+      lines.push('Back at the venue about ' + clock(i.end, date));
+    });
+    return { text:lines.join('\n'), runs:rs };
+  }
+  function renderDriver(){
+    var rs = cityRuns().map(function(r){ return { r:r, i:info(r) }; }).filter(function(x){ return x.i; });
+    var days = []; rs.forEach(function(x){ if (days.indexOf(x.i.a.date) < 0) days.push(x.i.a.date); });
+    days.sort();
+    if (!days.length){ $('main').innerHTML = '<div class="notice"><span class="sp">No pickups with families yet. Plan them in <b>By time</b> first.</span></div>'; return; }
+    if (days.indexOf(dday) < 0) dday = days[0];
+    var today = rs.filter(function(x){ return x.i.a.date === dday; });
+    var lo = Math.min.apply(null, today.map(function(x){ return x.i.start; })), hi = Math.max.apply(null, today.map(function(x){ return x.i.end; }));
+    var base = dayNum(dday) * 1440;
+    lo = Math.min(base + 6 * 60, Math.floor(lo / 60) * 60); hi = Math.max(base + 22 * 60, Math.ceil(hi / 60) * 60);
+    var span = hi - lo, pc = function(x){ return ((x - lo) / span * 100).toFixed(2) + '%'; };
+    var h = '<div class="tabs" style="margin-bottom:14px">' + days.map(function(d){
+      return '<button class="filter' + (d === dday ? ' active' : '') + '" data-act="dday" data-d="' + d + '">' + fmtDow(d) + '</button>'; }).join('') + '</div>';
+    var ticks = '';
+    for (var m = lo; m <= hi; m += 120) ticks += '<span style="left:' + pc(m) + '">' + clock(m).replace(':00', '') + '</span>';
+    var hrs = '';
+    for (m = lo + 60; m < hi; m += 60) hrs += '<div class="hr" style="left:' + pc(m) + '"></div>';
+    h += '<div class="tl"><div class="axis-pad"></div><div class="axis">' + ticks + '</div>';
+    var vs = cityVehicles().slice();
+    if (today.some(function(x){ return !veh(x.r.veh); })) vs.push(null);
+    vs.forEach(function(v){
+      var mineR = today.filter(function(x){ return v ? x.r.veh === v.id : !veh(x.r.veh); });
+      h += '<div class="lab"><b>' + esc(v ? (v.driver || 'No driver name') : 'No vehicle yet') + '</b>' +
+        (v ? '<div class="muted">' + esc([v.type, v.plate, v.seats ? v.seats + ' seats' : ''].filter(Boolean).join(' · ')) + '</div>' : '') +
+        (v && v.phone ? '<div><a href="tel:+' + waNum(v.phone) + '">' + esc(v.phone) + '</a></div>' : '') +
+        (v && mineR.length ? '<div class="btns"><button class="pill" data-act="copy" data-id="' + v.id + '">Copy schedule</button>' +
+          (v.phone ? '<a class="pill" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/' + waNum(v.phone) + '?text=' + encodeURIComponent(schedText(v, dday).text) + '">WhatsApp</a>' : '') + '</div>' : '') +
+        '</div><div class="lane">' + hrs + mineR.map(function(x){
+          var i = x.i, cl = clashOf(x.r);
+          return '<div class="blk ' + i.a.dir + (selRun === x.r.id ? ' sel' : '') + (cl ? ' clash' : '') + '" data-act="blk" data-id="' + x.r.id + '" style="left:' + pc(i.start) + ';width:calc(' + pc(i.end) + ' - ' + pc(i.start) + ')" title="' +
+            esc((i.a.dir === 'in' ? 'Pickup at ' : 'Drop at ') + placeName(i.a.city, i.a.place) + ', ' + clock(i.start) + ' to ' + clock(i.end)) + '">' +
+            esc(placeName(i.a.city, i.a.place)) + '<br>' + clock(i.start) + ', ' + plural(i.people, 'person', 'people') + '</div>';
+        }).join('') + (mineR.length ? '' : '<div class="empty" style="padding:14px 10px">Free all day</div>') + '</div>';
+    });
+    h += '</div>';
+    var s = today.filter(function(x){ return x.r.id === selRun; })[0];
+    if (s){
+      h += '<div class="run" style="margin-top:16px"><div class="run-h"><span class="dir ' + s.i.a.dir + '">' + (s.i.a.dir === 'in' ? 'Pickup' : 'Drop') + '</span><span class="pl">' +
+        esc(placeName(s.i.a.city, s.i.a.place)) + '</span><span class="run-t">' + esc(vname(veh(s.r.veh))) + ', ' +
+        (veh(s.r.veh) && veh(s.r.veh).seats ? s.i.people + ' of ' + veh(s.r.veh).seats + ' seats' : plural(s.i.people, 'person', 'people')) + '</span></div>' + details(s.r, s.i) + '</div>';
+    } else {
+      h += '<p class="muted" style="margin-top:14px">Click a trip on a driver\'s line to see who to pick up. Green is a pickup, red is a drop.</p>';
+    }
+    $('main').innerHTML = h;
+  }
+
+  function renderNotices(){
+    var h = '';
+    if (!DEMO && !canSave) h += '<div class="notice bad"><span class="sp">Saving is off: the Apps Script does not have the room plan code yet, and travel is saved with the room plan.</span></div>';
+    if (conflict) h += '<div class="notice bad"><span class="sp"><b>Travel was changed somewhere else</b>, on another device or tab, after this page loaded.</span>' +
+      '<button class="pill" data-act="theirs">Load the newer travel</button><button class="pill" data-act="mine">Keep mine</button></div>';
+    if (DEMO) h += '<div class="notice"><span class="sp">Demo mode: made-up families and vehicles. Nothing is saved.</span></div>';
+    $('notices').innerHTML = h;
+  }
+  function paintSave(){
+    var t = '';
+    if (DEMO) t = 'Demo, nothing is saved.';
+    else if (conflict) t = 'Not saved: travel was changed somewhere else.';
+    else if (saving) t = 'Saving…';
+    else if (saveErr) t = 'Not saved (' + saveErr + '). Retrying.';
+    else if (dirty) t = 'Unsaved changes…';
+    else if (savedAt) t = 'All changes saved.';
+    $('saveState').textContent = t;
+  }
+
+  // ---------- changes ----------
+  function change(fn){ fn(); render(); scheduleSave(); }
+  function moveTrip(tid, zone){
+    var t = trip(tid); if (!t) return;
+    var cur = runOf(tid);
+    if (zone === ''){
+      if (!cur) return;
+      change(function(){ cur.trips.splice(cur.trips.indexOf(tid), 1); });
+      return;
+    }
+    var r = run(zone); if (!r || r === cur) return;
+    var why = fits(t, r);
+    if (why){ toast(why); return; }
+    change(function(){
+      if (cur) cur.trips.splice(cur.trips.indexOf(tid), 1);
+      r.trips.push(tid);
+    });
+  }
+
+  // ---------- dialogs ----------
+  function openOv(html, wide){ $('ovModal').className = 'modal' + (wide ? ' wide' : ''); $('ovModal').innerHTML = html; $('ov').classList.remove('hidden'); }
+  function closeOv(){ $('ov').classList.add('hidden'); $('ovModal').innerHTML = ''; ovMode = null; }
+  function vehFields(){
+    return '<div class="g2"><div><label class="l" for="nvType">Vehicle type</label><input id="nvType" placeholder="Innova"></div>' +
+      '<div><label class="l" for="nvPlate">Number plate</label><input id="nvPlate" placeholder="BR01 AB 1234"></div>' +
+      '<div><label class="l" for="nvDriver">Driver name</label><input id="nvDriver" placeholder="Ramesh"></div>' +
+      '<div><label class="l" for="nvPhone">Driver phone</label><input id="nvPhone" inputmode="tel" placeholder="98350 12345"></div>' +
+      '<div><label class="l" for="nvSeats">Seats for guests</label><input id="nvSeats" type="number" min="1" max="60" step="1" placeholder="6"></div></div>' +
+      '<p class="muted" style="font-size:13px;margin:8px 0 0">All of these are optional.</p>';
+  }
+  function readVeh(){
+    return { id:nid('v'), city:city, type:$('nvType').value.trim(), plate:$('nvPlate').value.trim(), driver:$('nvDriver').value.trim(),
+             phone:$('nvPhone').value.trim(), seats:Math.max(0, parseInt($('nvSeats').value, 10) || 0) };
+  }
+  // pick a vehicle for a new pickup (runId null) or for an existing card
+  function openPick(runId){
+    ovMode = { kind:'pick', run:runId };
+    var vs = cityVehicles();
+    var h = '<h3>' + (runId ? 'Pick a vehicle' : 'New pickup') + '</h3><p class="sub">Choose one of your vehicles, or add a new one.</p>';
+    vs.forEach(function(v){
+      h += '<label class="opt"><input type="radio" name="vp" value="' + v.id + '"><span><b>' + esc(vname(v)) + '</b>' +
+        (v.plate || v.seats ? ' <span class="muted">' + esc([v.plate, v.seats ? v.seats + ' seats' : ''].filter(Boolean).join(', ')) + '</span>' : '') +
+        '<br><span class="muted">' + esc(busyText(v.id)) + '</span></span></label>';
+    });
+    h += '<label class="opt"><input type="radio" name="vp" value="__new"' + (vs.length ? '' : ' checked') + '><span><b>+ Add new vehicle</b></span></label>';
+    h += '<div id="nvBox"' + (vs.length ? ' class="hidden"' : '') + '>' + vehFields() + '</div>';
+    h += '<div class="err" id="pickErr"></div><div class="row"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="pick-ok">' + (runId ? 'Use this vehicle' : 'Create pickup') + '</button></div>';
+    openOv(h);
+  }
+  function pickOk(){
+    var c = document.querySelector('input[name=vp]:checked');
+    if (!c){ $('pickErr').textContent = 'Pick a vehicle or add a new one.'; return; }
+    var m = ovMode, vid = c.value, nv = vid === '__new' ? readVeh() : null;
+    change(function(){
+      if (nv){ T.vehicles.push(nv); vid = nv.id; }
+      if (m.run){ var r = run(m.run); if (r) r.veh = vid; }
+      else T.runs.push({ id:nid('r'), city:city, veh:vid, trips:[] });
+    });
+    closeOv();
+    if (!m.run) toast(FINE ? 'Pickup added at the top. Drag families onto it.' : 'Pickup added at the top. Tap a family, then tap the card.');
+  }
+
+  function openTrip(tid, gk){
+    var t = tid ? trip(tid) : null;
+    ovMode = { kind:'trip', id:tid };
+    var gs = cityGuests(city), ps = places(city);
+    var g0 = t ? t.g : (gk || '');
+    var h = '<h3>' + (t ? 'Edit travel' : 'Add travel') + '</h3><p class="sub">One arrival or departure for one family in ' + esc(cdef(city).label) + '.</p>';
+    h += '<label class="l" for="ftG">Family</label><select id="ftG"><option value="">Someone not on the list…</option>' +
+      gs.map(function(k){ return '<option value="' + esc(k) + '"' + (k === g0 ? ' selected' : '') + '>' + esc(G[k].name) + ' (' + G[k].n + ')</option>'; }).join('') +
+      (t && t.g && !G[t.g] ? '<option value="' + esc(t.g) + '" selected>' + esc(t.name) + '</option>' : '') + '</select>';
+    h += '<div id="ftNameBox"' + (g0 ? ' class="hidden"' : '') + '><label class="l" for="ftName">Name</label><input id="ftName" value="' + esc(t && !t.g ? t.name : '') + '"></div>';
+    var dir = t ? t.dir : 'in', mode = t ? t.mode : 'flight';
+    h += '<div class="g2"><div><label class="l" for="ftDir">Arriving or leaving</label><select id="ftDir"><option value="in"' + (dir === 'in' ? ' selected' : '') + '>Arriving</option><option value="out"' + (dir === 'out' ? ' selected' : '') + '>Leaving</option></select></div>' +
+      '<div><label class="l" for="ftN">People</label><input id="ftN" type="number" min="1" max="60" step="1" value="' + (t ? t.n : (g0 && G[g0] ? G[g0].n : 1)) + '"></div>' +
+      '<div><label class="l" for="ftMode">By</label><select id="ftMode">' + Object.keys(MODES).map(function(k){ return '<option value="' + k + '"' + (k === mode ? ' selected' : '') + '>' + MODES[k] + '</option>'; }).join('') + '</select></div>' +
+      '<div><label class="l" for="ftNo">Flight, train or bus number</label><input id="ftNo" placeholder="AI 437" value="' + esc(t ? t.no : '') + '"></div>' +
+      '<div><label class="l" for="ftOther" id="ftOtherL">' + (dir === 'in' ? 'Coming from' : 'Going to') + '</label><input id="ftOther" placeholder="Delhi" value="' + esc(t ? t.other : '') + '"></div>' +
+      '<div><label class="l" for="ftPlace">Airport or station</label><select id="ftPlace">' + ps.map(function(p){
+        var on = t ? p.id === t.place : p.kind === mode && !ps.slice(0, ps.indexOf(p)).some(function(q){ return q.kind === mode; });
+        return '<option value="' + p.id + '"' + (on ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '</select></div>' +
+      '<div><label class="l" for="ftDate">Date</label><input id="ftDate" type="date" value="' + (t ? t.date : '') + '"></div>' +
+      '<div><label class="l" for="ftTime" id="ftTimeL">' + (dir === 'in' ? 'Arrives at' : 'Departs at') + ' (timetable)</label><input id="ftTime" type="time" value="' + (t ? t.time : '') + '"></div>' +
+      '<div><label class="l" for="ftExp">Now expected at</label><input id="ftExp" type="time" value="' + (t ? t.exp : '') + '"></div>' +
+      '<div style="align-self:end;padding-bottom:10px">' + (t && t.no ? '<a href="' + statusUrl(t) + '" target="_blank" rel="noopener">Check live status</a>' : '<span class="muted" style="font-size:13px">Fill this only if it is late or early.</span>') + '</div></div>';
+    h += '<div class="err" id="tripErr"></div><div class="row">' + (t ? '<button class="btn ghost" data-act="del-trip">Delete</button>' : '') +
+      '<button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="trip-ok">Save</button></div>';
+    openOv(h, true);
+    $('ftG').onchange = function(){ var k = this.value; $('ftNameBox').classList.toggle('hidden', !!k); if (k && G[k]) $('ftN').value = G[k].n; };
+    $('ftDir').onchange = function(){ var o = this.value === 'in'; $('ftOtherL').textContent = o ? 'Coming from' : 'Going to'; $('ftTimeL').textContent = (o ? 'Arrives at' : 'Departs at') + ' (timetable)'; };
+    $('ftMode').onchange = function(){ var m = this.value; for (var i = 0; i < ps.length; i++){ if (ps[i].kind === m){ $('ftPlace').value = ps[i].id; break; } } };
+  }
+  function tripOk(){
+    var err = function(s){ $('tripErr').textContent = s; };
+    var gk = $('ftG').value, name = gk ? (G[gk] ? G[gk].name : (trip(ovMode.id) || {}).name) : $('ftName').value.trim();
+    if (!name){ err('Pick a family or type a name.'); return; }
+    if (!$('ftPlace').value){ err('Add an airport or station under Places first.'); return; }
+    if (!validDate($('ftDate').value)){ err('Enter the date.'); return; }
+    if (!validTime($('ftTime').value)){ err('Enter the time from the ticket.'); return; }
+    var exp = $('ftExp').value;
+    if (exp && !validTime(exp)){ err('That expected time is not valid.'); return; }
+    var o = { city:city, g:gk, name:name, n:Math.max(1, parseInt($('ftN').value, 10) || 1), dir:$('ftDir').value, mode:$('ftMode').value,
+              no:$('ftNo').value.trim(), other:$('ftOther').value.trim(), place:$('ftPlace').value, date:$('ftDate').value, time:$('ftTime').value, exp:exp };
+    var id = ovMode.id, moved = false;
+    change(function(){
+      if (id){
+        var t = trip(id); Object.assign(t, o);
+        var r = runOf(id);
+        if (r){
+          r.trips.splice(r.trips.indexOf(id), 1);
+          if (fits(t, r)) moved = true; else r.trips.push(id);
+        }
+      } else T.trips.push(Object.assign({ id:nid('t') }, o));
+    });
+    closeOv();
+    if (moved) toast('Taken out of its pickup: the place, date or direction changed.');
+  }
+  function delTrip(){
+    var id = ovMode.id;
+    change(function(){
+      var r = runOf(id); if (r) r.trips.splice(r.trips.indexOf(id), 1);
+      T.trips = T.trips.filter(function(t){ return t.id !== id; });
+    });
+    closeOv(); toast('Travel deleted');
+  }
+
+  function openVehicles(){
+    ovMode = { kind:'vehicles' };
+    var vs = cityVehicles();
+    var h = '<h3>Vehicles in ' + esc(cdef(city).label) + '</h3><p class="sub">All fields are optional. A vehicle can do as many pickups as you like.</p>';
+    if (vs.length){
+      h += '<div style="overflow-x:auto"><table class="vt"><tr><th>Type</th><th>Plate</th><th>Seats</th><th>Driver</th><th>Phone</th><th></th></tr>';
+      vs.forEach(function(v){
+        h += '<tr data-vid="' + v.id + '"><td><input data-f="type" value="' + esc(v.type) + '"></td><td><input data-f="plate" value="' + esc(v.plate) + '"></td>' +
+          '<td><input data-f="seats" type="number" min="0" step="1" style="width:70px" value="' + (v.seats || '') + '"></td><td><input data-f="driver" value="' + esc(v.driver) + '"></td>' +
+          '<td><input data-f="phone" value="' + esc(v.phone) + '"></td><td><button class="x" data-act="veh-del" data-id="' + v.id + '" aria-label="Remove vehicle" title="Remove">&times;</button></td></tr>';
+      });
+      h += '</table></div>';
+    } else h += '<p class="muted">No vehicles yet.</p>';
+    h += '<div class="row"><button class="btn ghost" data-act="veh-add">Add vehicle</button><button class="btn" data-act="veh-save">Done</button></div>';
+    openOv(h, true);
+  }
+  function readVehicleTable(){
+    Array.prototype.forEach.call(document.querySelectorAll('#ovModal tr[data-vid]'), function(tr){
+      var v = veh(tr.getAttribute('data-vid')); if (!v) return;
+      Array.prototype.forEach.call(tr.querySelectorAll('input[data-f]'), function(inp){
+        var f = inp.getAttribute('data-f');
+        v[f] = f === 'seats' ? Math.max(0, parseInt(inp.value, 10) || 0) : inp.value.trim();
+      });
+    });
+  }
+  function openPlaces(){
+    ovMode = { kind:'places' };
+    var h = '<h3>Places in ' + esc(cdef(city).label) + '</h3><p class="sub">Airports, stations and bus stands, with the drive time from the venue. These times set when each car leaves and gets back, so check them.</p>';
+    h += '<div style="overflow-x:auto"><table class="vt"><tr><th>Name</th><th>For</th><th>Drive (min)</th><th></th></tr>';
+    places(city).forEach(function(p){
+      h += '<tr data-pid="' + p.id + '"><td><input data-f="name" value="' + esc(p.name) + '"></td><td><select data-f="kind" style="height:36px;padding:4px 8px">' +
+        Object.keys(MODES).map(function(k){ return '<option value="' + k + '"' + (k === p.kind ? ' selected' : '') + '>' + MODES[k] + '</option>'; }).join('') + '</select></td>' +
+        '<td><input data-f="mins" type="number" min="0" step="5" style="width:90px" value="' + p.mins + '"></td>' +
+        '<td><button class="x" data-act="place-del" data-id="' + p.id + '" aria-label="Remove place" title="Remove">&times;</button></td></tr>';
+    });
+    h += '</table></div>';
+    h += '<p class="sub" style="margin-top:16px">Time from landing or arriving until they are out at the car, and how early to drop them before leaving.</p><div style="overflow-x:auto"><table class="vt"><tr><th></th>' +
+      Object.keys(MODES).map(function(k){ return '<th>' + MODES[k] + '</th>'; }).join('') + '</tr>' +
+      '<tr><td>Out after arriving (min)</td>' + Object.keys(MODES).map(function(k){ return '<td><input data-x="exit" data-m="' + k + '" type="number" min="0" step="5" value="' + T.exit[k] + '"></td>'; }).join('') + '</tr>' +
+      '<tr><td>Drop before departure (min)</td>' + Object.keys(MODES).map(function(k){ return '<td><input data-x="early" data-m="' + k + '" type="number" min="0" step="5" value="' + T.early[k] + '"></td>'; }).join('') + '</tr></table></div>';
+    h += '<div class="row"><button class="btn ghost" data-act="place-add">Add place</button><button class="btn" data-act="places-save">Done</button></div>';
+    openOv(h, true);
+  }
+  function readPlaceTable(){
+    Array.prototype.forEach.call(document.querySelectorAll('#ovModal tr[data-pid]'), function(tr){
+      var p = place(city, tr.getAttribute('data-pid')); if (!p) return;
+      Array.prototype.forEach.call(tr.querySelectorAll('[data-f]'), function(inp){
+        var f = inp.getAttribute('data-f');
+        p[f] = f === 'mins' ? Math.max(0, parseInt(inp.value, 10) || 0) : (f === 'name' ? (inp.value.trim() || 'Place') : inp.value);
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#ovModal input[data-x]'), function(inp){
+      var v = parseInt(inp.value, 10); if (v >= 0 && v < 600) T[inp.getAttribute('data-x')][inp.getAttribute('data-m')] = v;
+    });
+  }
+
+  // ---------- events ----------
+  document.addEventListener('click', function(e){
+    var el = e.target.closest('[data-act]');
+    if (el){
+      var a = el.getAttribute('data-act'), id = el.getAttribute('data-id');
+      if (a === 'theme') return toggleTheme();
+      if (a === 'refresh') return refresh();
+      if (!T) return;
+      if (a === 'city'){ city = el.getAttribute('data-c'); selTrip = null; selRun = null; render(); return; }
+      if (a === 'view'){ view = el.getAttribute('data-v'); selTrip = null; render(); return; }
+      if (a === 'dday'){ dday = el.getAttribute('data-d'); selRun = null; render(); return; }
+      if (a === 'blk'){ selRun = selRun === id ? null : id; render(); return; }
+      if (a === 'det'){ open[id] = !open[id]; render(); return; }
+      if (a === 'new-run') return openPick(null);
+      if (a === 'pick-ok') return pickOk();
+      if (a === 'add-trip') return openTrip(null, el.getAttribute('data-g'));
+      if (a === 'edit-trip'){ e.stopPropagation(); return openTrip(id); }
+      if (a === 'trip-ok') return tripOk();
+      if (a === 'del-trip') return delTrip();
+      if (a === 'close') return closeOv();
+      if (a === 'del-run'){
+        var r = run(id);
+        change(function(){ T.runs = T.runs.filter(function(x){ return x.id !== id; }); });
+        if (r && r.trips.length) toast(plural(r.trips.length, 'trip', 'trips') + ' moved back to Needs a ride');
+        return;
+      }
+      if (a === 'vehicles') return openVehicles();
+      if (a === 'veh-add'){ readVehicleTable(); T.vehicles.push({ id:nid('v'), city:city, type:'', plate:'', seats:0, driver:'', phone:'' }); openVehicles(); return; }
+      if (a === 'veh-del'){
+        readVehicleTable();
+        var n = T.runs.filter(function(x){ return x.veh === id; }).length;
+        if (n && !confirm('This vehicle has ' + plural(n, 'pickup', 'pickups') + '. Remove it? Those cards stay, with no vehicle.')) return;
+        T.vehicles = T.vehicles.filter(function(v){ return v.id !== id; });
+        T.runs.forEach(function(x){ if (x.veh === id) x.veh = ''; });
+        openVehicles(); return;
+      }
+      if (a === 'veh-save'){ readVehicleTable(); closeOv(); change(function(){}); return; }
+      if (a === 'places') return openPlaces();
+      if (a === 'place-add'){ readPlaceTable(); T.places[city] = places(city).concat([{ id:nid('p'), name:'', kind:'train', mins:30 }]); openPlaces(); return; }
+      if (a === 'place-del'){
+        readPlaceTable();
+        var used = T.trips.filter(function(t){ return t.city === city && t.place === id; }).length;
+        if (used){ toast(plural(used, 'trip uses', 'trips use') + ' this place. Change them first.'); return; }
+        T.places[city] = places(city).filter(function(p){ return p.id !== id; });
+        openPlaces(); return;
+      }
+      if (a === 'places-save'){ readPlaceTable(); closeOv(); change(function(){}); return; }
+      if (a === 'copy'){
+        var v = veh(id), txt = schedText(v, dday).text;
+        (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function(){ toast('Schedule copied'); }, function(){ prompt('Copy this schedule:', txt); });
+        return;
+      }
+      if (a === 'theirs'){ var c = conflict; conflict = null; applyRooms(c); toast('Loaded the newer travel'); return; }
+      if (a === 'mine'){ adopt(conflict); conflict = null; dirty = true; render(); saveNow(); return; }
+      return;
+    }
+    if (!T || view !== 'time') return;
+    // tap to move: tap a family, then tap a pickup card or Needs a ride
+    var c2 = e.target.closest('.chip');
+    if (c2){ var tid = c2.getAttribute('data-trip'); selTrip = selTrip === tid ? null : tid; render(); if (selTrip && !FINE) toast('Now tap a pickup card'); return; }
+    var z = e.target.closest('.zone');
+    if (z && selTrip){ var s = selTrip; selTrip = null; moveTrip(s, z.getAttribute('data-zone')); render(); }
+  });
+  document.addEventListener('change', function(e){
+    var s = e.target.closest('select[data-vs]');
+    if (s){
+      var r = run(s.getAttribute('data-vs'));
+      if (s.value === '__new'){ openPick(r.id); render(); return; }
+      change(function(){ r.veh = s.value; });
+      return;
+    }
+    if (e.target.name === 'vp') $('nvBox').classList.toggle('hidden', e.target.value !== '__new');
+  });
+  $('ov').addEventListener('click', function(e){ if (e.target === $('ov')) closeOv(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('ov').classList.contains('hidden')) closeOv(); });
+  // drag and drop with a mouse
+  var dragId = null;
+  document.addEventListener('dragstart', function(e){
+    var c = e.target.closest && e.target.closest('.chip'); if (!c) return;
+    dragId = c.getAttribute('data-trip'); e.dataTransfer.setData('text/plain', dragId); e.dataTransfer.effectAllowed = 'move';
+  });
+  document.addEventListener('dragover', function(e){
+    var z = e.target.closest && e.target.closest('.zone'); if (!z || !dragId) return;
+    e.preventDefault();
+    Array.prototype.forEach.call(document.querySelectorAll('.zone.hot'), function(x){ if (x !== z) x.classList.remove('hot'); });
+    z.classList.add('hot');
+  });
+  document.addEventListener('dragleave', function(e){ var z = e.target.closest && e.target.closest('.zone'); if (z && !z.contains(e.relatedTarget)) z.classList.remove('hot'); });
+  document.addEventListener('drop', function(e){
+    var z = e.target.closest && e.target.closest('.zone'); if (!z || !dragId) return;
+    e.preventDefault(); z.classList.remove('hot');
+    var id = dragId; dragId = null; moveTrip(id, z.getAttribute('data-zone'));
+  });
+  document.addEventListener('dragend', function(){ dragId = null; Array.prototype.forEach.call(document.querySelectorAll('.zone.hot'), function(x){ x.classList.remove('hot'); }); });
+
+  // ---------- saving ----------
+  // Travel lives inside the room plan in the Sheet, under "travel". This page changes only that part and sends
+  // the rest back exactly as it found it. If the plan was saved elsewhere in between but only the rooms changed,
+  // their copy is taken and travel is saved on top of it, with no question asked.
+  function planText(){ var o = raw || { v:1, seq:0, cities:{}, names:{} }; o.travel = T; return JSON.stringify(o); }
+  function scheduleSave(){
+    dirty = true; paintSave();
+    if (DEMO || !canSave || conflict) return;
+    clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 1200);
+  }
+  function adopt(their){
+    var o = null;
+    try { o = their && their.plan ? JSON.parse(their.plan) : null; } catch(_){ o = null; }
+    raw = o && typeof o === 'object' ? o : null;
+    rev = Number(their && their.rev) || 0;
+  }
+  function saveNow(){
+    if (DEMO || !canSave || saving || !T || conflict) return;
+    clearTimeout(saveTimer);
+    saving = true; dirty = false; saveErr = ''; paintSave();
+    var sent = JSON.stringify(T);
+    var payload = { action:'setRooms', key:adminKey(), baseRev:rev, plan:planText() };
+    fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(payload) })
+      .then(function(r){ return r.json(); })
+      .then(function(res){
+        saving = false;
+        if (res && res.ok){ rev = Number(res.rev) || rev; savedAt = new Date(); baseTravel = sent; }
+        else if (res && res.conflict){
+          var their = res.rooms || { rev:0, plan:'' }, tt = 'null';
+          try { tt = JSON.stringify((JSON.parse(their.plan) || {}).travel || null); } catch(_){}
+          if (tt === baseTravel){ adopt(their); dirty = true; }   // only the rooms changed: keep their rooms, save travel again
+          else { conflict = their; dirty = true; }
+        }
+        else { saveErr = (res && res.error) || 'unknown error'; dirty = true; }
+        paintSave(); renderNotices();
+        if (res && res.ok && reloadAfterSave){ reloadAfterSave = false; load(); return; }
+        if (dirty && !conflict && !saveErr) scheduleSave();
+        else if (saveErr){ saveTimer = setTimeout(function(){ saveErr = ''; saveNow(); }, 8000); }
+      })
+      .catch(function(){ saving = false; dirty = true; saveErr = 'network'; paintSave(); saveTimer = setTimeout(saveNow, 8000); });
+  }
+  window.addEventListener('beforeunload', function(e){ if (!DEMO && T && (dirty || saving)){ e.preventDefault(); e.returnValue = ''; } });
+
+  // ---------- theme ----------
+  var mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+  function isDark(){ var t = document.documentElement.getAttribute('data-theme'); return t ? t === 'dark' : !!(mq && mq.matches); }
+  function paintTheme(){
+    $('themeBtn').innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      (isDark() ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'
+                : '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>') + '</svg>';
+  }
+  function toggleTheme(){
+    var next = isDark() ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try{ localStorage.setItem('ra_admin_theme', next); }catch(_){}
+    paintTheme();
+  }
+  if (mq && mq.addEventListener) mq.addEventListener('change', paintTheme);
+  paintTheme();
+
+  // ---------- loading ----------
+  function applyRooms(rooms){
+    canSave = !!rooms;
+    adopt(rooms);
+    T = parseTravel(raw && raw.travel);
+    baseTravel = JSON.stringify((raw && raw.travel) || null);
+    dirty = false; conflict = null; saveErr = ''; selTrip = null; selRun = null;
+    $('loading').classList.add('hidden'); $('content').classList.remove('hidden');
+    render();
+  }
+  function start(guests, rooms){ buildGuests(guests); applyRooms(rooms); }
+  function showApp(){ $('gate').classList.add('hidden'); $('app').classList.remove('hidden'); }
+  function fetchAll(key){ return fetch(API_URL + '?action=admin&key=' + encodeURIComponent(key)).then(function(r){ return r.json(); }); }
+  function unlock(key){
+    $('gateErr').textContent = ''; $('enterBtn').textContent = 'Checking…';
+    fetchAll(key).then(function(res){
+      $('enterBtn').textContent = 'Unlock';
+      if (res && res.ok){
+        sessionKey = key;
+        try{ localStorage.setItem(KEY_LS, key); }catch(_){}
+        showApp(); start(res.guests || [], res.rooms);
+      } else $('gateErr').textContent = 'That key was not accepted.';
+    }).catch(function(){ $('enterBtn').textContent = 'Unlock'; $('gateErr').textContent = 'Network error. Try again.'; });
+  }
+  function load(){
+    if (DEMO){ showApp(); start(demoGuests(), { rev:1, plan:JSON.stringify({ v:1, seq:40, cities:{}, names:{}, travel:demoTravel() }) }); return; }
+    var key = adminKey();
+    if (!key) return;
+    sessionKey = key; showApp();
+    $('loading').innerHTML = '<div class="spinner"></div>';
+    $('loading').classList.remove('hidden'); $('content').classList.add('hidden');
+    fetchAll(key).then(function(res){ if (res && res.ok) start(res.guests || [], res.rooms); else lock(); })
+      .catch(function(){ $('loading').innerHTML = '<p style="text-align:center" class="muted">Could not load. Check your connection and press Refresh.</p>'; });
+  }
+  function lock(){ try{ localStorage.removeItem(KEY_LS); }catch(_){} location.reload(); }
+  function refresh(){
+    if (!DEMO && canSave && T && (dirty || saving) && !conflict){ reloadAfterSave = true; if (!saving) saveNow(); return; }
+    load();
+  }
+  $('enterBtn').onclick = function(){ unlock($('keyInput').value.trim()); };
+  $('keyInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') unlock($('keyInput').value.trim()); });
+  if (DEMO){ $('backBtn').href = '../?demo=1'; $('roomsBtn').href = '../rooms/?demo=1'; }
+
+  // ---------- demo data (?demo=1): the same made-up guests as the room planner ----------
+  function demoGuests(){
+    var B = "Bride's side", Gr = "Groom's side", X = 'Bride & Groom', n = 0;
+    function g(name, side, people, events, status){
+      n++;
+      return { name:name, side:side, status:status || 'yes', guests:people, partySize:people, invited:'', events:events,
+               whatsapp:'9198123450' + pad(String(n), 2), email:'', inviteLink:'https://example.com/?t=demo' + pad(String(n), 8) };
+    }
+    return [
+      g('Priya & Arjun', B, 2, 'Sangeet, Wedding, Wedding Reception, Reception'),
+      g('The Sharma Family', Gr, 4, 'Sangeet, Wedding Reception'),
+      g('Meera Aunty', B, 1, 'Wedding, Reception'),
+      g('The Krishnamurthys', B, 3, 'Sangeet, Wedding, Wedding Reception'),
+      g('Ananya', B, 1, 'Sangeet'),
+      g('Prof. Iyer', X, 2, 'Reception'),
+      g('Divya & Karthik', B, 2, 'Reception'),
+      g('The Guptas', Gr, 5, 'Sangeet, Wedding Reception'),
+      g('Old Roommates', Gr, 4, 'Sangeet, Reception'),
+      g('Nani', B, 1, 'Wedding'),
+      g('Ravi Uncle and family', Gr, 3, 'Wedding, Wedding Reception, Reception'),
+      g('The Reddys', Gr, 4, 'Reception'),
+      g('Lakshmi Aunty', Gr, 2, 'Reception'),
+      g('Sinha Family', B, 4, 'Sangeet, Wedding, Wedding Reception'),
+      g('Rahul & Sneha', Gr, 2, 'Wedding Reception'),
+      g('Venkat and family', Gr, 3, 'Wedding, Reception'),
+      g('College friends', B, 6, 'Sangeet, Wedding Reception'),
+      g('Suresh Mama', Gr, 2, 'Sangeet, Wedding, Wedding Reception, Reception'),
+      g('Kabir', Gr, 1, '', 'no'),
+      g('Zara', B, 1, '', 'pending')
+    ];
+  }
+  function demoTravel(){
+    function k(i){ return 'demo' + pad(String(i), 8); }
+    var t = freshTravel();   // places p1..p9
+    var P = { air:'p1', pj:'p2', bus:'p5', blr:'p6', hdp:'p7' };
+    function tr(id, ck, g, name, n, dir, mode, no, other, pl, date, time, exp){
+      return { id:id, city:ck, g:k(g), name:name, n:n, dir:dir, mode:mode, no:no, other:other, place:P[pl], date:date, time:time, exp:exp || '' };
+    }
+    t.seq = 60;
+    t.vehicles = [
+      { id:'v1', city:'patna', type:'Innova', plate:'BR01 AB 1234', seats:6, driver:'Ramesh', phone:'98350 12345' },
+      { id:'v2', city:'patna', type:'Swift Dzire', plate:'', seats:4, driver:'Suresh', phone:'94310 55678' },
+      { id:'v3', city:'patna', type:'Tempo Traveller', plate:'', seats:12, driver:'', phone:'' },
+      { id:'v4', city:'pal', type:'Innova Crysta', plate:'AP02 CD 5678', seats:6, driver:'Naresh', phone:'94400 11223' }
+    ];
+    t.trips = [
+      tr('t1', 'patna', 14, 'Sinha Family', 4, 'in', 'train', '12309 Rajdhani', 'New Delhi', 'pj', '2026-12-11', '07:30'),
+      tr('t2', 'patna', 2, 'The Sharma Family', 4, 'in', 'flight', 'AI 437', 'Delhi', 'air', '2026-12-11', '09:55', '10:35'),
+      tr('t3', 'patna', 1, 'Priya & Arjun', 2, 'in', 'flight', '6E 2134', 'Mumbai', 'air', '2026-12-11', '10:40'),
+      tr('t4', 'patna', 4, 'The Krishnamurthys', 3, 'in', 'flight', 'IX 1012', 'Bengaluru', 'air', '2026-12-11', '14:20'),
+      tr('t5', 'patna', 17, 'College friends', 6, 'in', 'train', '12352', 'Ranchi', 'pj', '2026-12-11', '16:05'),
+      tr('t6', 'patna', 18, 'Suresh Mama', 2, 'in', 'bus', 'Volvo', 'Gaya', 'bus', '2026-12-11', '18:00'),
+      tr('t7', 'patna', 2, 'The Sharma Family', 4, 'out', 'flight', '6E 512', 'Delhi', 'air', '2026-12-13', '11:30'),
+      tr('t8', 'patna', 1, 'Priya & Arjun', 2, 'out', 'flight', '6E 2135', 'Mumbai', 'air', '2026-12-13', '13:10'),
+      tr('t9', 'patna', 14, 'Sinha Family', 4, 'out', 'train', '12310 Rajdhani', 'New Delhi', 'pj', '2026-12-13', '19:45'),
+      tr('t10', 'pal', 12, 'The Reddys', 4, 'in', 'flight', '6E 6237', 'Hyderabad', 'blr', '2026-12-17', '08:15'),
+      tr('t11', 'pal', 6, 'Prof. Iyer', 2, 'in', 'train', '12785', 'Kacheguda', 'hdp', '2026-12-17', '06:40')
+    ];
+    t.runs = [
+      { id:'r1', city:'patna', veh:'v1', trips:['t1'] },
+      { id:'r2', city:'patna', veh:'v1', trips:['t2','t3'] },
+      { id:'r3', city:'patna', veh:'v2', trips:['t4'] },
+      { id:'r4', city:'patna', veh:'v1', trips:['t7'] },
+      { id:'r5', city:'pal', veh:'v4', trips:['t10'] }
+    ];
+    return t;
+  }
+
+  load();
+})();
+</script>
+</body>
+</html>

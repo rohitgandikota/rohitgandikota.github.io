@@ -312,6 +312,7 @@
       </div>
       <div class="headbtns">
         <a class="btn ghost" id="backBtn" href="../">Dashboard</a>
+        <a class="btn ghost" id="travelBtn" href="../travel/">Travel</a>
         <button class="btn ghost" id="undoBtn" data-act="undo" disabled>Undo</button>
         <button class="btn ghost" data-act="lists">Print</button>
         <button class="btn ghost" data-act="bill">Cost estimate</button>
@@ -460,6 +461,7 @@
   var undo = [], lastTag = '', lastTagAt = 0;
   var uid = 0;
   var saveTimer = null, saving = false, dirty = false, conflict = null, saveErr = '', savedAt = null, reloadAfterSave = false;
+  var baseRooms = null;  // the rooms part of the plan as last loaded or saved (see roomsPart)
   var askBtns = [], toastTimer = null;
 
   // ---------- small helpers ----------
@@ -554,6 +556,7 @@
     var p = freshPlan();
     p.seq = Math.max(p.seq, parseInt(raw.seq, 10) || 0);
     if (raw.names && typeof raw.names === 'object') p.names = raw.names;
+    if (raw.travel && typeof raw.travel === 'object') p.travel = raw.travel;   // the Travel page's part, kept as is
     CITIES.forEach(function(c){
       var rc = raw.cities[c.key];
       if (!rc) return;
@@ -584,6 +587,7 @@
   // (reconcile() rebuilds it from the guest list), so it is left out.
   function serialize(){
     var out = { v:1, seq:S.seq, cities:{}, names:{} };
+    if (S.travel) out.travel = S.travel;
     CITIES.forEach(function(c){
       var cs = S.cities[c.key], count = {};
       cs.pieces.forEach(function(p){ count[p.g] = (count[p.g]||0) + 1; });
@@ -728,7 +732,9 @@
   }
   function doUndo(){
     if (!undo.length) return;
+    var travel = S.travel;   // undo is for rooms only: never bring back older travel
     S = parsePlan(undo.pop()) || S;
+    if (travel) S.travel = travel; else delete S.travel;
     lastTag = ''; sel = null;
     reconcile(); render(); scheduleSave();
     toast('Undone');
@@ -1411,14 +1417,22 @@
     saving = true; dirty = false; saveErr = '';
     if (force === true) conflict = null;
     paintSave();
-    var payload = { action:'setRooms', key:adminKey(), baseRev:rev, plan:JSON.stringify(serialize()), listRows:listRows(), roomRows:roomRows() };
+    var sent = JSON.stringify(serialize());
+    var payload = { action:'setRooms', key:adminKey(), baseRev:rev, plan:sent, listRows:listRows(), roomRows:roomRows() };
     if (force === true) payload.force = true;
     fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(payload) })
       .then(function(r){ return r.json(); })
       .then(function(res){
         saving = false;
-        if (res && res.ok){ rev = Number(res.rev) || rev; savedAt = new Date(); planBroken = false; }
-        else if (res && res.conflict){ conflict = res.rooms || { rev:0, plan:'' }; dirty = true; }
+        if (res && res.ok){ rev = Number(res.rev) || rev; savedAt = new Date(); planBroken = false; baseRooms = roomsPart(sent); }
+        else if (res && res.conflict){
+          var their = res.rooms || { rev:0, plan:'' }, tp = roomsPart(their.plan);
+          if (tp !== null && tp === baseRooms){
+            // only the Travel page saved in between: take its travel and save the rooms again on top
+            try { var tv = JSON.parse(their.plan).travel; if (tv) S.travel = tv; else delete S.travel; } catch(_){}
+            rev = Number(their.rev) || 0; dirty = true;
+          } else { conflict = their; dirty = true; }
+        }
         else { saveErr = (res && res.error) || 'unknown error'; dirty = true; }
         paintSave(); renderNotices();
         if (res && res.ok && reloadAfterSave){ reloadAfterSave = false; load(); return; }
@@ -1429,6 +1443,11 @@
         paintSave();
         saveTimer = setTimeout(saveNow, 8000);
       });
+  }
+  // the saved plan text without the travel part, to tell a Travel page save apart from a rooms change
+  function roomsPart(str){
+    if (!str) return null;
+    try { var o = JSON.parse(str); if (!o || typeof o !== 'object') return null; delete o.travel; return JSON.stringify(o); } catch(_){ return null; }
   }
   function takeTheirs(){ var t = conflict; conflict = null; applyRooms(t); toast('Loaded the newer plan'); }
   window.addEventListener('beforeunload', function(e){
@@ -1767,6 +1786,7 @@
     rev = rooms ? (Number(rooms.rev) || 0) : 0;
     var parsed = (rooms && rooms.plan) ? parsePlan(rooms.plan) : null;
     planBroken = !!(rooms && rooms.plan && !parsed);
+    baseRooms = roomsPart(rooms && rooms.plan);
     S = parsed || freshPlan();
     reconcile();
     undo = []; lastTag = ''; sel = null; dirty = false; conflict = null; saveErr = '';
@@ -1818,7 +1838,7 @@
   }
   $('enterBtn').onclick = function(){ unlock($('keyInput').value.trim()); };
   $('keyInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') unlock($('keyInput').value.trim()); });
-  if (DEMO) $('backBtn').href = '../?demo=1';
+  if (DEMO){ $('backBtn').href = '../?demo=1'; $('travelBtn').href = '../travel/?demo=1'; }
 
   // ---------- demo data (?demo=1): made-up names, shows every state the planner has ----------
   function demoGuests(){
