@@ -113,15 +113,23 @@
   #selfDock.hot{background:var(--halo)}
   .selfz{border:1.5px dashed var(--gold-soft);border-radius:12px;padding:6px;min-height:44px}
 
-  .run{background:var(--surface);border:1px solid var(--gold-soft);border-radius:16px;padding:12px 14px;margin-bottom:12px;box-shadow:0 22px 50px -44px rgba(74,27,34,.6)}
+  .rides{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;align-items:start}
+  .rides > .day-h,.rides > .notice{grid-column:1/-1;margin-bottom:0}
+  .rides > .day-h:first-child{margin-top:0}
+  .run{background:var(--surface);border:1px solid var(--gold-soft);border-radius:16px;padding:10px 12px;margin-bottom:12px;box-shadow:0 22px 50px -44px rgba(74,27,34,.6)}
   .run.over{border-color:var(--no)}
   .run-h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
-  .run-h .pl{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:22px;color:var(--accent-ink)}
+  .run-h .pl{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:19px;line-height:1.2;color:var(--accent-ink)}
+  .rides .run{margin-bottom:0;min-width:0}
   .run-t{font-size:13.5px;color:var(--ink-soft)}
-  .run-tm{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:8px;font-size:13px;color:var(--ink-soft)}
+  .run-tm{display:flex;flex-direction:column;gap:4px;margin-top:6px;font-size:13px;color:var(--ink-soft)}
   .run-tm .tm{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-  .run-tm .tl2{min-width:52px}
-  .run-tm input{padding:4px 8px;border-radius:9px;border:1px solid var(--gold-soft);background:var(--surface);font:14px 'Mukta',sans-serif;color:var(--ink);height:34px}
+  .run-tm .tl2{min-width:48px}
+  .run-tm .tm{flex-wrap:nowrap;gap:4px}
+  .run-tm .tm input{min-width:0;padding:4px 5px}
+  .run-tm .tm input[type=date]{flex:1 1 auto}
+  .run-tm .tm input[type=time]{flex:0 0 98px}
+  .run-tm input{padding:4px 8px;border-radius:9px;border:1px solid var(--gold-soft);background:var(--surface);font:13.5px 'Mukta',sans-serif;color:var(--ink);height:30px}
   .stops{margin:6px 0 0;padding:0;list-style:none;counter-reset:st}
   .stops li{display:flex;align-items:flex-start;gap:8px;padding:7px 8px;border:1px solid var(--gold-soft);border-radius:10px;margin-bottom:6px;background:var(--bg);counter-increment:st}
   .stops li::before{content:counter(st);min-width:22px;height:22px;border-radius:50%;background:var(--halo);color:var(--gold-deep);font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
@@ -145,11 +153,11 @@
   .stops .x:disabled{opacity:.3;cursor:default}
   .lastb{display:inline-block;font-size:11px;font-weight:600;padding:0 7px;border-radius:999px;background:var(--halo);color:var(--gold-deep)}
   .run-v{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
-  .run-v select{padding:6px 9px;border-radius:9px;border:1px solid var(--gold-soft);background:var(--surface);font:14px 'Mukta',sans-serif;color:var(--ink);height:36px;max-width:100%}
+  .run-v select{padding:6px 9px;border-radius:9px;border:1px solid var(--gold-soft);background:var(--surface);font:13.5px 'Mukta',sans-serif;color:var(--ink);height:32px;max-width:100%;min-width:0;flex:1 1 150px}
   .seats{font-size:13px;color:var(--ink-soft)}
   .seats.over{color:var(--no);font-weight:600}
   .warn{font-size:13px;color:var(--no)}
-  .run .drop{margin-top:10px;padding:6px;min-height:46px;border:1.5px dashed var(--gold-soft)}
+  .run .drop{margin-top:8px;padding:5px;min-height:40px;border:1.5px dashed var(--gold-soft)}
   .run .drop .chip{margin-bottom:4px}
   .det{margin-top:10px;padding-top:8px;border-top:1px solid var(--gold-soft);font-size:14px;line-height:1.6}
   .det .who{margin:4px 0}
@@ -185,6 +193,7 @@
   .opt{display:flex;gap:10px;align-items:flex-start;padding:9px 4px;border-bottom:1px solid var(--gold-soft);font-size:14.5px;cursor:pointer}
   .opt input{width:auto;height:auto;margin-top:5px}
   .opt .muted{font-size:13px}
+  .opt.busy{opacity:.45;cursor:not-allowed;border:1.5px dashed var(--gold-soft);border-radius:10px;margin:4px 0}
   .vt{width:100%;border-collapse:collapse;font-size:14px}
   .vt td,.vt th{padding:5px 4px;text-align:left;vertical-align:middle}
   .vt th{font-family:'Marcellus',serif;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-deep)}
@@ -473,10 +482,16 @@
     }
     return null;
   }
-  function busyText(vid){
-    var spans = T.rides.filter(function(r){ return r.veh === vid; }).sort(byTime)
-      .map(function(r){ return fmtDay(r.date) + ' ' + clock24(r.start) + ' to ' + endText(r); });
-    return spans.length ? 'Busy ' + spans.join('; ') : 'Free, no rides yet';
+  // the vehicle's other ride that overlaps the window w ({s, e} in absolute minutes), if any
+  function busyIn(vid, w, exceptId){
+    if (!w) return null;
+    for (var i=0;i<T.rides.length;i++){
+      var o = T.rides[i];
+      if (o.veh !== vid || o.id === exceptId) continue;
+      var os = span(o);
+      if (os.s < w.e && w.s < os.e) return o;
+    }
+    return null;
   }
   function uniq(a){ return a.filter(function(x, i){ return a.indexOf(x) === i; }); }
   // the card title: the stops in order, or else where the families go
@@ -675,7 +690,10 @@
     var vs = cityVehicles();
     var h = '<select data-vs="' + r.id + '" aria-label="Vehicle">';
     if (!r.veh || !veh(r.veh)) h += '<option value="" selected>No vehicle yet</option>';
-    vs.forEach(function(v){ h += '<option value="' + v.id + '"' + (v.id === r.veh ? ' selected' : '') + '>' + esc(vname(v)) + (v.plate ? ' (' + esc(v.plate) + ')' : '') + '</option>'; });
+    vs.forEach(function(v){
+      var busy = v.id !== r.veh && busyIn(v.id, span(r), r.id);
+      h += '<option value="' + v.id + '"' + (v.id === r.veh ? ' selected' : '') + (busy ? ' disabled' : '') + '>' + esc(vname(v)) + (v.plate ? ' (' + esc(v.plate) + ')' : '') + (busy ? ', busy then' : '') + '</option>';
+    });
     return h + '<option value="__new">+ New vehicle</option></select>';
   }
   function rideCard(r){
@@ -712,7 +730,7 @@
     h += '<div class="pool-h" style="margin-top:18px">Vehicle not required <span>' + count(selfs.length, selfList().filter(function(k){ return G[k]; }).length) + '</span></div>';
     h += '<div class="zone selfz" data-zone="__self">' + (selfs.map(famChip).join('') ||
       '<div class="empty">' + (FINE ? 'Drag a family here if they have their own ride' : 'Tap a family, then tap here if they have their own ride') + '</div>') + '</div>';
-    h += '</div><div>';
+    h += '</div><div class="rides">';
     var rs = cityRides(), lastDay = '';
     rs.forEach(function(r){
       if (r.date !== lastDay){ h += '<div class="day-h">' + fmtDow(r.date) + '</div>'; lastDay = r.date; }
@@ -885,25 +903,43 @@
   function openPick(rideId){
     ovMode = { kind:'pick', ride:rideId };
     var vs = cityVehicles();
-    var h = '<h3>' + (rideId ? 'Pick a vehicle' : 'New ride') + '</h3><p class="sub">Choose one of your vehicles, or add a new one.</p>';
-    vs.forEach(function(v){
-      h += '<label class="opt"><input type="radio" name="vp" value="' + v.id + '"><span><b>' + esc(vname(v)) + '</b>' +
-        (v.plate || v.seats ? ' <span class="muted">' + esc([v.plate, v.seats ? v.seats + ' seats' : ''].filter(Boolean).join(', ')) + '</span>' : '') +
-        '<br><span class="muted">' + esc(busyText(v.id)) + '</span></span></label>';
-    });
-    h += '<label class="opt"><input type="radio" name="vp" value="__new"' + (vs.length ? '' : ' checked') + '><span><b>+ Add new vehicle</b></span></label>';
-    h += '<div id="nvBox"' + (vs.length ? ' class="hidden"' : '') + '>' + vehFields() + '</div>';
+    var h = '<h3>' + (rideId ? 'Pick a vehicle' : 'New ride') + '</h3>';
     if (!rideId) h += '<div class="g2"><div><label class="l" for="nrDate">Pickup date</label><input id="nrDate" type="date" value="' + defDate() + '"></div>' +
       '<div><label class="l" for="nrStart">Pickup time</label><input id="nrStart" type="time" value="10:00"></div>' +
       '<div><label class="l" for="nrEndDate">Drop-off date</label><input id="nrEndDate" type="date" value="' + defDate() + '"></div>' +
       '<div><label class="l" for="nrEnd">Drop-off time</label><input id="nrEnd" type="time" value="11:00"></div></div>';
+    h += '<label class="l">Vehicle</label><div id="vpList"></div>';
+    h += '<label class="opt"><input type="radio" name="vp" value="__new"' + (vs.length ? '' : ' checked') + '><span><b>+ Add new vehicle</b></span></label>';
+    h += '<div id="nvBox"' + (vs.length ? ' class="hidden"' : '') + '>' + vehFields() + '</div>';
     h += '<div class="err" id="pickErr"></div><div class="row"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="pick-ok">' + (rideId ? 'Use this vehicle' : 'Create ride') + '</button></div>';
     openOv(h);
+    drawVehList();
+  }
+  // the window the dialog is picking for: the card's times, or the times typed in for a new ride
+  function pickWindow(){
+    if (!ovMode || ovMode.kind !== 'pick') return null;
+    if (ovMode.ride){ var r = ride(ovMode.ride); return r ? span(r) : null; }
+    var d = $('nrDate').value, st = $('nrStart').value, ed = $('nrEndDate').value, en = $('nrEnd').value;
+    if (!validDate(d) || !validDate(ed) || !validTime(st) || !validTime(en)) return null;
+    var w = { s:abs(d, st), e:abs(ed, en) };
+    return w.e > w.s ? w : null;
+  }
+  // free vehicles can be picked; busy ones stay in the list, faded and dashed, and cannot be clicked
+  function drawVehList(){
+    var box = $('vpList'); if (!box) return;
+    var w = pickWindow(), c = document.querySelector('input[name=vp]:checked'), was = c ? c.value : '';
+    var vs = cityVehicles();
+    box.innerHTML = vs.map(function(v){
+      var busy = busyIn(v.id, w, ovMode.ride);
+      return '<label class="opt' + (busy ? ' busy' : '') + '"><input type="radio" name="vp" value="' + v.id + '"' + (busy ? ' disabled' : (was === v.id ? ' checked' : '')) + '>' +
+        '<span><b>' + esc(vname(v)) + '</b>' + (v.plate || v.seats ? ' <span class="muted">' + esc([v.plate, v.seats ? v.seats + ' seats' : ''].filter(Boolean).join(', ')) + '</span>' : '') +
+        (busy ? '<br><span class="muted">Busy at this time</span>' : '') + '</span></label>';
+    }).join('') || '<p class="muted" style="font-size:13.5px;margin:4px 0">No vehicles yet.</p>';
   }
   function pickOk(){
     var err = function(s){ $('pickErr').textContent = s; };
     var c = document.querySelector('input[name=vp]:checked');
-    if (!c){ err('Pick a vehicle or add a new one.'); return; }
+    if (!c){ err('Pick a free vehicle or add a new one.'); return; }
     var m = ovMode, vid = c.value, nv = vid === '__new' ? readVeh() : null, nr = null;
     if (!m.ride){
       nr = { date:$('nrDate').value, start:$('nrStart').value, endDate:$('nrEndDate').value, end:$('nrEnd').value };
@@ -1115,6 +1151,7 @@
       return;
     }
     if (e.target.id === 'nrDate' && validDate(e.target.value) && $('nrEndDate').value < e.target.value) $('nrEndDate').value = e.target.value;
+    if (/^nr(Date|Start|EndDate|End)$/.test(e.target.id)) drawVehList();
     if (e.target.name === 'vp') $('nvBox').classList.toggle('hidden', e.target.value !== '__new');
   });
   function saveName(inp){
@@ -1122,6 +1159,7 @@
     naming = null;
     if (r && v !== r.name) change(function(){ r.name = v; }); else render();
   }
+  document.addEventListener('input', function(e){ if (/^nr(Date|Start|EndDate|End)$/.test(e.target.id)) drawVehList(); });
   document.addEventListener('focusout', function(e){
     if (e.target.matches && e.target.matches('input[data-rname]') && naming){ saveName(e.target); return; }
     if (!e.target.closest || !e.target.closest('input[data-rf],input[data-sdate]')) return;
