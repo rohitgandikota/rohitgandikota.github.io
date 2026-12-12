@@ -258,10 +258,15 @@
 
       <div class="panel" id="streamPanel" style="margin-bottom:18px">
         <h3>Live telecast</h3>
-        <div class="hint">The watch-live link on the invitation. Paste the YouTube link and update — guests see it as soon as they open or refresh their invite.</div>
+        <div class="hint">The watch-live link on the invitation. Paste the link and update. Guests see it as soon as they open or refresh their invite. If the telecast site needs a sign-in, add the username and password too: guests see them above the telecast and in a popup when they press Watch.</div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <input class="search" id="streamInput" placeholder="https://www.youtube.com/watch?v=…" style="flex:1;min-width:220px">
+          <input class="search" id="streamInput" placeholder="https://…" style="flex:1;min-width:220px">
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+          <input class="search" id="streamUser" placeholder="Username (optional)" autocomplete="off" style="flex:1;min-width:160px">
+          <input class="search" id="streamPass" placeholder="Password (optional)" autocomplete="off" style="flex:1;min-width:160px">
           <button class="btn" id="streamBtn">Update live telecast link</button>
+          <button class="btn ghost" id="streamCredClearBtn" style="display:none">Clear sign-in</button>
           <button class="btn ghost" id="streamClearBtn" style="display:none">Remove</button>
         </div>
         <div class="hint" id="streamStatus" style="margin:12px 0 0"></div>
@@ -550,14 +555,26 @@
     var m = String(url||'').match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?[^#]*?v=|embed\/|live\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,20})/);
     return m ? m[1] : '';
   }
-  function setStreamState(url){
-    streamUrl = String(url||'').trim();
-    $('streamInput').value = streamUrl;
+  // The setting holds a plain link, or {"url","user","pass"} when the site needs a sign-in. The backend stores it as is.
+  function parseStream(v){
+    v = String(v||'').trim();
+    if (v.charAt(0) === '{'){
+      try { var o = JSON.parse(v); return { url:String(o.url||'').trim(), user:String(o.user||'').trim(), pass:String(o.pass||'').trim() }; } catch(_){}
+    }
+    return { url:v, user:'', pass:'' };
+  }
+  function packStream(url, user, pass){ return (user || pass) ? JSON.stringify({ url:url, user:user, pass:pass }) : url; }
+  function setStreamState(raw){
+    var c = parseStream(raw);
+    streamUrl = c.url;
+    $('streamInput').value = c.url; $('streamUser').value = c.user; $('streamPass').value = c.pass;
     $('streamClearBtn').style.display = streamUrl ? '' : 'none';
+    $('streamCredClearBtn').style.display = streamUrl && (c.user || c.pass) ? '' : 'none';
     var st = $('streamStatus');
     if (!streamUrl) st.innerHTML = 'Guests currently see the <b>placeholder</b> — “the link will appear here on the day.”';
     else if (ytIdOf(streamUrl)) st.innerHTML = 'Live on the invite: <b>embedded YouTube player</b> + a Watch on YouTube button.';
     else st.innerHTML = 'Live on the invite: the <b>“Live now” screen</b> with a Watch the telecast button (non-YouTube links can’t be embedded).';
+    if (streamUrl && (c.user || c.pass)) st.innerHTML += ' Sign-in shown to guests: ' + (c.user ? 'username <b>' + esc(c.user) + '</b>' : '') + (c.user && c.pass ? ', ' : '') + (c.pass ? 'password <b>' + esc(c.pass) + '</b>' : '') + '.';
   }
   function saveStream(url){
     if (DEMO){ setStreamState(url); $('streamStatus').innerHTML += ' <b>(Demo mode — not saved.)</b>'; return; }
@@ -579,9 +596,13 @@
   $('streamBtn').onclick = function(){
     var u = $('streamInput').value.trim();
     if (u && !/^https?:\/\//i.test(u)){ $('streamStatus').innerHTML = '<span style="color:#B3261E">The link must start with http:// or https://</span>'; return; }
-    saveStream(u);
+    var su = $('streamUser').value.trim(), sp = $('streamPass').value.trim();
+    if (!u && (su || sp)){ $('streamStatus').innerHTML = '<span style="color:#B3261E">Add the link too. The username and password show only with a link.</span>'; return; }
+    saveStream(packStream(u, su, sp));
   };
-  $('streamClearBtn').onclick = function(){ $('streamInput').value = ''; saveStream(''); };
+  // keep the link, take the username and password off the invite
+  $('streamCredClearBtn').onclick = function(){ $('streamUser').value = ''; $('streamPass').value = ''; saveStream(packStream(streamUrl, '', '')); };
+  $('streamClearBtn').onclick = function(){ $('streamInput').value = ''; $('streamUser').value = ''; $('streamPass').value = ''; saveStream(''); };
 
 
   // ---------- helpers ----------
