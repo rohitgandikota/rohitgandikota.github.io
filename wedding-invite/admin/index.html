@@ -258,9 +258,13 @@
 
       <div class="panel" id="streamPanel" style="margin-bottom:18px">
         <h3>Live telecast</h3>
-        <div class="hint">The watch-live link on the invitation. Paste the link and update. Guests see it as soon as they open or refresh their invite. If the telecast site needs a sign-in, add the username and password too: guests see them above the telecast and in a popup when they press Watch.</div>
+        <div class="hint">The watch-live link on the invitation. Paste the link and update. Guests see it as soon as they open or refresh their invite. If guests need the EzyKam+ app, add its App Store and Play Store links. If they need a sign-in, add the username and password: guests see these above the telecast and in a popup when they press Watch.</div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <input class="search" id="streamInput" placeholder="https://…" style="flex:1;min-width:220px">
+          <input class="search" id="streamInput" placeholder="Watch link, https://… (optional if you add the app links)" style="flex:1;min-width:220px">
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+          <input class="search" id="streamIos" placeholder="App Store link (optional)" autocomplete="off" style="flex:1;min-width:200px">
+          <input class="search" id="streamAndroid" placeholder="Play Store link (optional)" autocomplete="off" style="flex:1;min-width:200px">
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
           <input class="search" id="streamUser" placeholder="Username (optional)" autocomplete="off" style="flex:1;min-width:160px">
@@ -559,22 +563,37 @@
   function parseStream(v){
     v = String(v||'').trim();
     if (v.charAt(0) === '{'){
-      try { var o = JSON.parse(v); return { url:String(o.url||'').trim(), user:String(o.user||'').trim(), pass:String(o.pass||'').trim() }; } catch(_){}
+      try {
+        var o = JSON.parse(v);
+        return { url:String(o.url||'').trim(), user:String(o.user||'').trim(), pass:String(o.pass||'').trim(), ios:String(o.ios||'').trim(), android:String(o.android||'').trim() };
+      } catch(_){}
     }
-    return { url:v, user:'', pass:'' };
+    return { url:v, user:'', pass:'', ios:'', android:'' };
   }
-  function packStream(url, user, pass){ return (user || pass) ? JSON.stringify({ url:url, user:user, pass:pass }) : url; }
+  // a plain link when that is all there is, so older invites still read it
+  function packStream(c){
+    return (c.user || c.pass || c.ios || c.android) ? JSON.stringify({ url:c.url, user:c.user, pass:c.pass, ios:c.ios, android:c.android }) : c.url;
+  }
+  var streamC = { url:'', user:'', pass:'', ios:'', android:'' };
+  function readStreamForm(){
+    return { url:$('streamInput').value.trim(), user:$('streamUser').value.trim(), pass:$('streamPass').value.trim(),
+             ios:$('streamIos').value.trim(), android:$('streamAndroid').value.trim() };
+  }
   function setStreamState(raw){
     var c = parseStream(raw);
-    streamUrl = c.url;
+    streamC = c; streamUrl = c.url;
     $('streamInput').value = c.url; $('streamUser').value = c.user; $('streamPass').value = c.pass;
-    $('streamClearBtn').style.display = streamUrl ? '' : 'none';
-    $('streamCredClearBtn').style.display = streamUrl && (c.user || c.pass) ? '' : 'none';
+    $('streamIos').value = c.ios; $('streamAndroid').value = c.android;
+    var on = !!(c.url || c.ios || c.android);
+    $('streamClearBtn').style.display = on ? '' : 'none';
+    $('streamCredClearBtn').style.display = on && (c.user || c.pass) ? '' : 'none';
     var st = $('streamStatus');
-    if (!streamUrl) st.innerHTML = 'Guests currently see the <b>placeholder</b> — “the link will appear here on the day.”';
+    if (!on) st.innerHTML = 'Guests currently see the <b>placeholder</b> — “the link will appear here on the day.”';
+    else if (!c.url) st.innerHTML = 'Live on the invite: the <b>“Live now” screen</b> pointing guests to the EzyKam+ app.';
     else if (ytIdOf(streamUrl)) st.innerHTML = 'Live on the invite: <b>embedded YouTube player</b> + a Watch on YouTube button.';
     else st.innerHTML = 'Live on the invite: the <b>“Live now” screen</b> with a Watch the telecast button (non-YouTube links can’t be embedded).';
-    if (streamUrl && (c.user || c.pass)) st.innerHTML += ' Sign-in shown to guests: ' + (c.user ? 'username <b>' + esc(c.user) + '</b>' : '') + (c.user && c.pass ? ', ' : '') + (c.pass ? 'password <b>' + esc(c.pass) + '</b>' : '') + '.';
+    if (on && (c.ios || c.android)) st.innerHTML += ' App links shown: ' + [c.ios ? '<b>App Store</b>' : '', c.android ? '<b>Play Store</b>' : ''].filter(Boolean).join(' and ') + '.';
+    if (on && (c.user || c.pass)) st.innerHTML += ' Sign-in shown to guests: ' + (c.user ? 'username <b>' + esc(c.user) + '</b>' : '') + (c.user && c.pass ? ', ' : '') + (c.pass ? 'password <b>' + esc(c.pass) + '</b>' : '') + '.';
   }
   function saveStream(url){
     if (DEMO){ setStreamState(url); $('streamStatus').innerHTML += ' <b>(Demo mode — not saved.)</b>'; return; }
@@ -594,15 +613,18 @@
       .catch(function(){ btn.disabled = false; btn.textContent = 'Update live telecast link'; $('streamStatus').innerHTML = '<span style="color:#B3261E">Network error — try again.</span>'; });
   }
   $('streamBtn').onclick = function(){
-    var u = $('streamInput').value.trim();
-    if (u && !/^https?:\/\//i.test(u)){ $('streamStatus').innerHTML = '<span style="color:#B3261E">The link must start with http:// or https://</span>'; return; }
-    var su = $('streamUser').value.trim(), sp = $('streamPass').value.trim();
-    if (!u && (su || sp)){ $('streamStatus').innerHTML = '<span style="color:#B3261E">Add the link too. The username and password show only with a link.</span>'; return; }
-    saveStream(packStream(u, su, sp));
+    var c = readStreamForm(), bad = function(m){ $('streamStatus').innerHTML = '<span style="color:#B3261E">' + m + '</span>'; };
+    var web = function(x){ return !x || /^https?:\/\//i.test(x); };
+    if (!web(c.url) || !web(c.ios) || !web(c.android)){ bad('Each link must start with http:// or https://'); return; }
+    if (!c.url && !c.ios && !c.android && (c.user || c.pass)){ bad('Add the watch link or an app link too. The username and password show only with one.'); return; }
+    saveStream(packStream(c));
   };
   // keep the link, take the username and password off the invite
-  $('streamCredClearBtn').onclick = function(){ $('streamUser').value = ''; $('streamPass').value = ''; saveStream(packStream(streamUrl, '', '')); };
-  $('streamClearBtn').onclick = function(){ $('streamInput').value = ''; $('streamUser').value = ''; $('streamPass').value = ''; saveStream(''); };
+  $('streamCredClearBtn').onclick = function(){
+    $('streamUser').value = ''; $('streamPass').value = '';
+    saveStream(packStream({ url:streamC.url, user:'', pass:'', ios:streamC.ios, android:streamC.android }));
+  };
+  $('streamClearBtn').onclick = function(){ ['streamInput','streamUser','streamPass','streamIos','streamAndroid'].forEach(function(id){ $(id).value = ''; }); saveStream(''); };
 
 
   // ---------- helpers ----------

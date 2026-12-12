@@ -289,6 +289,10 @@
     box-shadow:0 22px 50px -40px rgba(71,22,31,.6);text-align:center}
   .stream-creds .cr-h{font-family:'Marcellus',serif;letter-spacing:.24em;text-transform:uppercase;font-size:11.5px;color:var(--gold-deep);margin-bottom:10px}
   .cr-app{font-size:14.5px;color:var(--body-ink);margin:-4px 0 12px}
+  .cr-stores{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+  .store-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:999px;background:var(--maroon);color:var(--gold-pale);
+    font-family:'Marcellus',serif;font-size:12px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none}
+  .store-btn:hover{filter:brightness(1.12)}
   .cr-rows{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 22px}
   .cr-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
   .cr-k{font-size:13px;color:var(--ink-soft)}
@@ -797,7 +801,8 @@
     <div class="streamwrap reveal">
       <div id="streamCreds" class="stream-creds hidden">
         <div class="cr-h">To watch</div>
-        <div class="cr-app">Download <b>EasyCam+</b> from the Play Store or App Store, then sign in with:</div>
+        <div class="cr-app">Download <b>EzyKam+</b> from the Play Store or App Store, then sign in with:</div>
+        <div class="cr-stores"><a class="store-btn" data-store="ios" target="_blank" rel="noopener">App Store</a><a class="store-btn" data-store="android" target="_blank" rel="noopener">Play Store</a></div>
         <div class="cr-rows">
           <div class="cr-row" data-cr="user"><span class="cr-k">Username</span><span class="cr-v"></span><button type="button" class="cr-copy" data-copy="user">Copy</button></div>
           <div class="cr-row" data-cr="pass"><span class="cr-k">Password</span><span class="cr-v"></span><button type="button" class="cr-copy" data-copy="pass">Copy</button></div>
@@ -816,7 +821,8 @@
   <div id="credPop" class="hidden" role="dialog" aria-modal="true" aria-labelledby="credPopH">
     <div class="cp-card">
       <h3 id="credPopH">Before you watch</h3>
-      <p>Download <b>EasyCam+</b> from the Play Store or App Store and sign in with the username and password below. Copy them here first.</p>
+      <p>Download <b>EzyKam+</b> from the Play Store or App Store and sign in with the username and password below. Copy them here first.</p>
+      <div class="cr-stores"><a class="store-btn" data-store="ios" target="_blank" rel="noopener">App Store</a><a class="store-btn" data-store="android" target="_blank" rel="noopener">Play Store</a></div>
       <div class="cr-rows">
         <div class="cr-row" data-cr="user"><span class="cr-k">Username</span><span class="cr-v"></span><button type="button" class="cr-copy" data-copy="user">Copy</button></div>
         <div class="cr-row" data-cr="pass"><span class="cr-k">Password</span><span class="cr-v"></span><button type="button" class="cr-copy" data-copy="pass">Copy</button></div>
@@ -1677,10 +1683,14 @@
   var streamCred = { url:'', user:'', pass:'' };
   function parseStream(v){
     v = String(v||'').trim();
+    var web = function(x){ x = String(x||'').trim(); return /^https?:\/\//i.test(x) ? x : ''; };
     if (v.charAt(0) === '{'){
-      try { var o = JSON.parse(v); return { url:String(o.url||'').trim(), user:String(o.user||'').trim(), pass:String(o.pass||'').trim() }; } catch(_){}
+      try {
+        var o = JSON.parse(v);
+        return { url:web(o.url), user:String(o.user||'').trim(), pass:String(o.pass||'').trim(), ios:web(o.ios), android:web(o.android) };
+      } catch(_){}
     }
-    return { url:v, user:'', pass:'' };
+    return { url:web(v), user:'', pass:'', ios:'', android:'' };
   }
   function fillCreds(scope){
     Array.prototype.forEach.call(scope.querySelectorAll('[data-cr]'), function(row){
@@ -1688,6 +1698,12 @@
       row.style.display = v ? '' : 'none';
       row.querySelector('.cr-v').textContent = v;
     });
+    Array.prototype.forEach.call(scope.querySelectorAll('[data-store]'), function(a){
+      var v = streamCred[a.getAttribute('data-store')];
+      a.style.display = v ? '' : 'none';
+      if (v) a.href = v;
+    });
+    var st = scope.querySelector('.cr-stores'); if (st) st.style.display = (streamCred.ios || streamCred.android) ? '' : 'none';
   }
   function copyText(text, btn){
     function done(){ btn.textContent = 'Copied'; btn.classList.add('done'); setTimeout(function(){ btn.textContent = 'Copy'; btn.classList.remove('done'); }, 1800); }
@@ -1708,6 +1724,7 @@
       e.preventDefault();
       fillCreds($('credPop'));
       $('credGo').href = streamCred.url;
+      $('credGo').style.display = streamCred.url ? '' : 'none';
       $('credPop').classList.remove('hidden');
       return;
     }
@@ -1717,13 +1734,19 @@
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && $('credPop')) $('credPop').classList.add('hidden'); });
   function renderStream(raw){
     streamCred = parseStream(raw);
-    var url = streamCred.url;
-    if (!/^https?:\/\//i.test(url)) url = '';
-    streamCred.url = url;
+    var url = streamCred.url, app = !!(streamCred.ios || streamCred.android);
     var creds = $('streamCreds');
-    if (creds){ creds.classList.toggle('hidden', !url || !(streamCred.user || streamCred.pass)); fillCreds(creds); }
+    if (creds){ creds.classList.toggle('hidden', !(url || app) || !(streamCred.user || streamCred.pass || app)); fillCreds(creds); }
     var box = $('streamBox'), open = $('streamOpen');
     if (!box || !open) return;
+    if (!url && app){
+      // only the app: the screen says live and points to the download and sign-in above it
+      box.innerHTML = '<div class="live-badge"><span class="live-dot"></span>Live now</div>' +
+        '<div class="stream-line2">The telecast has begun</div>' +
+        '<div class="stream-note">Watch it in the EzyKam+ app. The download links and sign-in are just above.</div>';
+      open.classList.add('hidden');
+      return;
+    }
     if (!url){ open.classList.add('hidden'); return; }  // placeholder stays as authored
     var id = ytWatchId(url);
     if (id){
